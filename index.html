@@ -1161,5 +1161,294 @@
   mn.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
   document.addEventListener('keydown', e => { if(e.key === 'Escape' && !mn.hidden) setMenu(false); });
 </script>
+<script>
+/* Szybkie odpowiedzi w rogu strony. Działa bez serwera: baza pytań pochodzi z treści sklepu (FAQ, dostawa, dane gatunku),
+   więc odpowiada od razu i w języku strony (I18N.t). Gotowe pytania jednym kliknięciem, wpisane pytanie dopasowane do bazy,
+   a gdy nic nie pasuje — od razu kontakt z człowiekiem.
+   Strona woła QA.mount({...}) i podaje: entries() → [{id, q, a, keys, chip, link}], chips() → [id], wygląd przycisku (fab),
+   teksty (po polsku, tłumaczy je I18N) i opcjonalnie react(nastrój) dla animowanej maskotki. */
+(function(){
+  'use strict';
+  const t = (s, v) => window.I18N ? I18N.t(s, v) : s;
+  const strip = s => String(s).replace(/<[^>]+>/g, '');
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l')
+    .replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  /* słowa, które nic nie mówią o temacie pytania (w językach strony) */
+  const STOP = new Set(('jak czy ile dla jest sie się nie tak też moge mogę mozna można jaki jaka jakie kiedy gdzie '
+    + 'the and for you can how what are does with your from have this that when where which '
+    + 'wie was ist und der die das mit für ich kann gibt wann wo welche euch ihr '
+    + 'jak jsou jaký jaká jaké kdy kde mohu muzu můžu '
+    + 'як чи для що коли можна який яка які ваш '
+    + 'que por con los las una para como cuando donde puedo '
+    + 'les des une est pour avec vous qui quand comment quel quelle peut '
+    + 'che per con una come sono dei del quando dove posso').split(' ').map(fold));
+  const words = s => fold(s).split(' ').filter(w => w.length >= 3 && !STOP.has(w));
+  /* to samo słowo w innej odmianie: wspólny początek (5 liter), krótsze słowo jako początek dłuższego */
+  const same = (a, b) => { const x = a.slice(0, 5), y = b.slice(0, 5); return x === y || (x.length < 5 && y.startsWith(x)) || (y.length < 5 && x.startsWith(y)); };
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const X = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const SEND = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+  function mount(cfg){
+    const root = document.createElement('div');
+    root.className = 'qa';
+    root.setAttribute('data-dyn', '');
+    root.innerHTML = `
+      <div class="qa-teaser" hidden><button type="button" class="qa-teaser-t"></button><button type="button" class="qa-teaser-x">${X}</button></div>
+      <div class="qa-panel" role="dialog" aria-modal="false" aria-labelledby="qa-title" hidden>
+        <div class="qa-head">${cfg.headArt || ''}<div class="qa-who"><b class="qa-title" id="qa-title"></b><span class="qa-sub"></span></div>${cfg.feed ? '<button type="button" class="qa-feed"></button>' : ''}<button type="button" class="qa-close">${X}</button></div>
+        <div class="qa-log" role="log" aria-live="polite"></div>
+        <form class="qa-form"><label class="qa-sr" for="qa-input"></label><input class="qa-input" id="qa-input" type="text" maxlength="200" autocomplete="off" enterkeyhint="send"><button type="submit" class="qa-send">${SEND}</button></form>
+        <div class="qa-foot"><span class="qa-note"></span><button type="button" class="qa-human"></button></div>
+      </div>
+      <button type="button" class="qa-fab" aria-haspopup="dialog" aria-expanded="false">${cfg.fab || ''}<span class="qa-fab-label"></span></button>`;
+    document.body.appendChild(root);
+    const $ = s => root.querySelector(s);
+    const panel = $('.qa-panel'), log = $('.qa-log'), fab = $('.qa-fab'), input = $('.qa-input'), teaser = $('.qa-teaser');
+    const react = mood => { if(cfg.react) cfg.react(mood); };
+    let msgs = [], asked = new Set(), pending = null;
+
+    const entries = () => cfg.entries().filter(Boolean);
+    const byId = id => entries().find(e => e.id === id);
+    const answer = e => typeof e.a === 'function' ? e.a() : t(e.a);
+    const chipIds = () => cfg.chips().filter(byId);
+
+    /* ---------- dopasowanie wpisanego pytania ---------- */
+    function match(text){
+      const q = words(text);
+      if(!q.length) return [];
+      return entries().map(e => {
+        const k = words(t(e.keys || '')), qq = words(t(e.q) + ' ' + t(e.chip || '')), a = words(strip(answer(e)));
+        let s = 0;
+        for(const w of q){
+          if(k.some(x => same(w, x))) s += 3;
+          else if(qq.some(x => same(w, x))) s += 2;
+          else if(a.some(x => same(w, x))) s += 1;
+        }
+        return {e, s};
+      }).filter(h => h.s > 0).sort((a, b) => b.s - a.s);
+    }
+
+    /* ---------- rozmowa ---------- */
+    const chips = (ids, title) => ids.length ? `<div class="qa-chips">${title ? `<span class="qa-chips-t">${t(title)}</span>` : ''}${ids.map(id => { const e = byId(id); return e ? `<button type="button" class="qa-chip" data-q="${id}">${esc(strip(t(e.chip || e.q)))}</button>` : ''; }).join('')}</div>` : '';
+    const linkHTML = l => !l ? '' : l.scroll
+      ? `<a class="qa-link" href="#" data-scroll="${l.scroll}">${t(l.label)} →</a>`
+      : `<a class="qa-link" href="${l.href}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ''}>${t(l.label)} →</a>`;
+    function bubble(m){
+      if(m.who === 'me') return `<div class="qa-msg me">${m.id ? esc(strip(t(byId(m.id) ? byId(m.id).q : m.id))) : esc(m.text)}</div>`;
+      if(m.kind === 'typing') return `<div class="qa-msg bot"><span class="qa-typing" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
+      let body = '';
+      if(m.kind === 'greet') body = `<p>${typeof cfg.greeting === 'function' ? cfg.greeting() : t(cfg.greeting)}</p>${chips(chipIds(), cfg.chipsTitle)}`;
+      else if(m.kind === 'a'){ const e = byId(m.id); body = e ? `<p>${answer(e)}</p>${linkHTML(e.link)}${chips(m.related.filter(byId), cfg.moreTitle)}` : ''; }
+      else if(m.kind === 'none') body = `<p>${t(cfg.noMatch)}</p>${chips(chipIds().slice(0, 4))}<button type="button" class="qa-chip qa-chip-human">${t(cfg.humanLabel)}</button>`;
+      else if(m.kind === 'human') body = cfg.human();
+      else if(m.kind === 'text') body = `<p>${t(m.pl)}</p>`;
+      return body ? `<div class="qa-msg bot">${body}</div>` : '';
+    }
+    /* po każdej zmianie widać ostatnie pytanie i początek odpowiedzi (a przy powitaniu — górę rozmowy) */
+    function render(){
+      log.innerHTML = msgs.map(bubble).join('');
+      const mine = log.querySelectorAll('.qa-msg.me'), last = mine[mine.length - 1];
+      log.scrollTop = last ? log.scrollTop + last.getBoundingClientRect().top - log.getBoundingClientRect().top - 10 : 0;
+    }
+    function flush(){ if(!pending) return; clearTimeout(pending.timer); const p = pending; pending = null; msgs.pop(); msgs.push(p.make()); react(p.mood); }
+    function reply(make, mood){
+      flush();
+      msgs.push({who:'bot', kind:'typing'}); render(); react('typing');
+      pending = {make, mood, timer: setTimeout(() => { pending = null; msgs.pop(); msgs.push(make()); render(); react(mood); }, reduced() ? 120 : 560)};
+    }
+    const nextIds = id => chipIds().filter(x => x !== id && !asked.has(x)).slice(0, 3);
+    function ask(id){
+      if(!byId(id)) return;
+      flush();
+      msgs.push({who:'me', id});
+      reply(() => { asked.add(id); return {who:'bot', kind:'a', id, related: nextIds(id)}; }, 'found');
+    }
+    function question(text){
+      text = text.trim().slice(0, 200);
+      if(!text) return;
+      flush();
+      msgs.push({who:'me', text});
+      const hits = match(text);
+      if(hits.length && hits[0].s >= 2){
+        const id = hits[0].e.id;
+        const also = hits.slice(1, 3).filter(h => h.s >= Math.max(2, hits[0].s - 2)).map(h => h.e.id);
+        reply(() => { asked.add(id); return {who:'bot', kind:'a', id, related: also.length ? also : nextIds(id)}; }, 'found');
+      } else reply(() => ({who:'bot', kind:'none'}), 'none');
+    }
+    function human(){ flush(); msgs.push({who:'me', text: strip(t(cfg.humanLabel))}); reply(() => ({who:'bot', kind:'human'}), 'found'); }
+    function say(pl, mood){ flush(); reply(() => ({who:'bot', kind:'text', pl}), mood); }
+
+    /* ---------- okno ---------- */
+    function labels(){
+      $('.qa-title').textContent = t(cfg.title);
+      $('.qa-sub').textContent = t(cfg.subtitle);
+      $('.qa-note').textContent = t(cfg.note);
+      $('.qa-human').textContent = t(cfg.humanLabel);
+      input.placeholder = t(cfg.placeholder);
+      $('.qa-sr').textContent = t(cfg.inputLabel);
+      $('.qa-send').setAttribute('aria-label', t(cfg.sendLabel));
+      $('.qa-close').setAttribute('aria-label', t(cfg.closeLabel));
+      $('.qa-teaser-x').setAttribute('aria-label', t(cfg.closeLabel));
+      $('.qa-teaser-t').textContent = t(cfg.teaser);
+      fab.setAttribute('aria-label', t(cfg.fabLabel));
+      $('.qa-fab-label').textContent = cfg.fabText ? t(cfg.fabText) : '';
+      if(cfg.feed) $('.qa-feed').textContent = t(cfg.feedLabel);
+    }
+    const isOpen = () => !panel.hidden;
+    function open(){
+      if(isOpen()) return;
+      panel.hidden = false; root.classList.add('is-open'); fab.setAttribute('aria-expanded', 'true');
+      hideTeaser();
+      if(!msgs.length){ msgs.push({who:'bot', kind:'greet'}); react('hello'); }
+      render();
+      if(matchMedia('(pointer: fine)').matches) input.focus(); else $('.qa-close').focus();
+    }
+    function close(){ flush(); panel.hidden = true; root.classList.remove('is-open'); fab.setAttribute('aria-expanded', 'false'); fab.focus(); }
+    function reset(){ flush(); msgs = []; asked = new Set(); if(isOpen()){ msgs.push({who:'bot', kind:'greet'}); render(); } }
+
+    /* zapowiedź przy maskotce: raz na wizytę, po chwili, jeśli okno nie było otwierane */
+    const seen = () => { try { return sessionStorage.getItem('qa-teaser') === '1'; } catch(e){ return false; } };
+    const remember = () => { try { sessionStorage.setItem('qa-teaser', '1'); } catch(e){} };
+    function hideTeaser(){ teaser.hidden = true; remember(); }
+    if(cfg.teaser && !seen()) setTimeout(() => { if(!isOpen() && !seen()){ teaser.hidden = false; remember(); } }, cfg.teaserDelay || 6000);
+
+    root.addEventListener('click', e => {
+      const el = e.target.closest('button, a');
+      if(!el) return;
+      if(el === fab) return isOpen() ? close() : open();
+      if(el.classList.contains('qa-close')) return close();
+      if(el.classList.contains('qa-teaser-t')) return open();
+      if(el.classList.contains('qa-teaser-x')) return hideTeaser();
+      if(el.classList.contains('qa-chip-human') || el.classList.contains('qa-human')) return human();
+      if(el.classList.contains('qa-chip')) return ask(el.dataset.q);
+      if(el.classList.contains('qa-feed')){ if(cfg.feed) cfg.feed(say); return; }
+      if(el.classList.contains('qa-copy')){
+        const text = el.dataset.copy, done = () => { el.textContent = t(cfg.copiedLabel || 'Skopiowano'); };
+        const pick = () => { const r = document.createRange(); r.selectNodeContents(el.previousElementSibling || el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+        try { navigator.clipboard.writeText(text).then(done, pick); } catch(err){ pick(); }
+        return;
+      }
+      if(el.classList.contains('qa-link')){
+        if(el.dataset.scroll){ e.preventDefault(); const target = document.getElementById(el.dataset.scroll); if(target) target.scrollIntoView({behavior: reduced() ? 'auto' : 'smooth', block:'start'}); }
+        if(matchMedia('(max-width: 600px)').matches) close();
+      }
+    });
+    $('.qa-form').addEventListener('submit', e => { e.preventDefault(); question(input.value); input.value = ''; });
+    root.addEventListener('keydown', e => { if(e.key === 'Escape' && isOpen()) close(); });
+    if(window.I18N) I18N.on(() => { labels(); render(); });
+    labels();
+    return {open, close, ask, reset, say, root};
+  }
+  window.QA = {mount};
+})();
+</script>
+<script>
+/* „Zapytaj hodowcę” — szybkie odpowiedzi ArgiopeTerra w prawym dolnym rogu (wymaga shared/qa.js i shared/i18n.js).
+   Wygląd sklepu: czerń i złoto, Playfair Display + Open Sans. Baza odpowiedzi pochodzi z treści sklepu (dostawa, gwarancja,
+   CITES, FAQ kart gatunków), więc teksty mają już tłumaczenia. Karta gatunku dokłada pytania o oglądany okaz. */
+(function(){
+  const css = `
+  .qa-fab{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;align-items:center;gap:10px;height:56px;padding:0 20px 0 8px;border:0;border-radius:999px;background:var(--gold);color:var(--gold-ink);font:700 15px var(--sans);box-shadow:0 16px 34px -10px rgba(0,0,0,.8);transition:transform .25s,background .2s}
+  .qa-fab:hover{background:var(--gold-2)}
+  .qa-fab:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px}
+  .qa-ico{width:40px;height:40px;flex:none;border-radius:50%;background:var(--gold-ink);color:var(--gold);display:grid;place-items:center}
+  .qa-ico svg{width:30px;height:30px}
+  .qa.is-open .qa-fab{padding:0 8px}
+  .qa.is-open .qa-fab-label{display:none}
+  .qa-teaser{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;align-items:flex-start;max-width:270px;background:var(--surface);border:1px solid var(--line-2);border-left:3px solid var(--gold);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:transform .25s}
+  .qa-teaser-t{border:0;background:none;color:var(--text);font:600 14px/1.45 var(--sans);text-align:left;padding:12px 2px 12px 14px}
+  .qa-teaser-x{border:0;background:none;color:var(--faint);padding:10px;display:grid;place-items:center}
+  .qa-teaser-x svg,.qa-close svg{width:16px;height:16px}
+  .qa-panel{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:85;width:392px;max-width:calc(100vw - 36px);height:min(600px,calc(100vh - 130px));display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line-2);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.72);overflow:hidden}
+  .qa-head{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(240,178,58,.11),rgba(240,178,58,0))}
+  .qa-head .qa-ico{width:38px;height:38px;background:var(--gold);color:var(--gold-ink)}
+  .qa-who{display:flex;flex-direction:column;gap:2px;min-width:0;margin-right:auto}
+  .qa-title{font:700 19px/1.15 var(--serif)}
+  .qa-sub{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
+  .qa-sub::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+  .qa-close{width:36px;height:36px;flex:none;border:1px solid var(--line-2);border-radius:10px;background:none;color:var(--text);display:grid;place-items:center}
+  .qa-close:hover{border-color:var(--gold)}
+  .qa-log{flex:1;overflow:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+  .qa-msg{max-width:90%;padding:11px 14px;border-radius:14px;font-size:14.5px;line-height:1.55}
+  .qa-msg p{margin:0}
+  .qa-msg.bot{align-self:flex-start;background:var(--surface-2);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .qa-msg.bot i{font-style:italic}
+  .qa-msg.me{align-self:flex-end;background:var(--gold);color:var(--gold-ink);font-weight:600;border-bottom-right-radius:4px}
+  .qa-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .qa-chips-t{width:100%;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+  .qa-chip{border:1px solid rgba(240,178,58,.45);background:rgba(240,178,58,.06);color:var(--text);border-radius:999px;padding:7px 13px;font:600 13px/1.25 var(--sans);text-align:left}
+  .qa-chip:hover{border-color:var(--gold);background:rgba(240,178,58,.15)}
+  .qa-chip-human{display:block;margin-top:8px}
+  .qa-link{display:inline-block;margin-top:10px;color:var(--gold);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+  .qa-typing{display:inline-flex;gap:4px;padding:4px 0}
+  .qa-typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:qa-dot 1s infinite}
+  .qa-typing i:nth-child(2){animation-delay:.15s}
+  .qa-typing i:nth-child(3){animation-delay:.3s}
+  @keyframes qa-dot{0%,80%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-3px)}}
+  .qa-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+  .qa-input{flex:1;min-width:0;height:46px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg);color:var(--text);font:400 15px var(--sans);padding:0 14px}
+  .qa-input:focus{outline:none;border-color:var(--gold)}
+  .qa-send{width:46px;height:46px;flex:none;border:0;border-radius:12px;background:var(--gold);color:var(--gold-ink);display:grid;place-items:center}
+  .qa-send svg{width:18px;height:18px}
+  .qa-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px 12px;font-size:12px;line-height:1.45;color:var(--faint)}
+  .qa-human{flex:none;border:1px solid var(--line-2);border-radius:999px;background:none;color:var(--text);padding:7px 12px;font:600 12.5px var(--sans)}
+  .qa-human:hover{border-color:var(--gold)}
+  .qa-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:900px){ .mbar.on ~ .qa .qa-fab,.mbar.on ~ .qa .qa-teaser{transform:translateY(-74px)} }
+  @media (max-width:600px){
+    .qa-fab{height:54px;padding:0 7px;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+    .qa-fab-label{display:none}
+    .qa-panel{left:8px;right:8px;width:auto;max-width:none;bottom:calc(8px + env(safe-area-inset-bottom,0px));height:min(80vh,640px)}
+    .qa.is-open .qa-fab{display:none}
+    .qa-teaser{right:max(12px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));max-width:236px}
+    .qa-foot{flex-direction:column;align-items:stretch}
+  }`;
+  const style = document.createElement('style');
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  /* ptasznik w kole: własna sylwetka (masywny odwłok, nogi zgięte w kolanach, grubsze uda) */
+  const SPIDER = '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="4.6" d="M40 27.5 46.5 16M38 26.2 40.5 11.5M35.2 25.8 31 12.8M33 27.6 21.8 18.4M41 33.4l8.4 3M39 35.4l3.2 8M36 36.2l-3 9M33.2 35.2l-9 8"/><path stroke-width="3" d="M46.5 16 57 12.5M40.5 11.5 47.5 5.5M31 12.8l2.2-8M21.8 18.4 9.5 19.6M49.4 36.4l6.8 9M42.2 43.4l1.6 10.6M33 45.2l2 10.6M24.2 43.2 16 51.5"/><path stroke-width="3" d="M42.4 29.2l4.8-1.6 3.4 2.6M42.2 32.2l4.2 1.2 2 3.4"/></g><g fill="currentColor"><ellipse cx="21.5" cy="34.5" rx="11" ry="9" transform="rotate(-12 21.5 34.5)"/><ellipse cx="36.4" cy="30.6" rx="7.2" ry="6.2" transform="rotate(-8 36.4 30.6)"/></g></svg>';
+  const {t} = I18N;
+
+  /* home: '' na stronie głównej (kotwice w tej samej stronie), 'index.html' na karcie gatunku */
+  const common = home => [
+    {id:'ship', q:'Jak wysyłacie żywe pająki?', chip:'Wysyłka zwierząt', a:'Kurierem Pocztex, w usłudze transportu żywych zwierząt. To jedyny przewoźnik w Polsce, który ją oferuje. Pająk jedzie w termoopakowaniu, a zimą z heatpackiem. Wysyłamy tylko w sprzyjających warunkach i na bieżąco sprawdzamy prognozy pogody.', keys:'wysyłka przesyłka kurier paczka pocztex transport bezpiecznie zapakowanie termoopakowanie'},
+    {id:'cost', q:'Ile kosztuje dostawa?', chip:'Koszt dostawy', a:'Kurier Pocztex z transportem żywych zwierząt kosztuje 35 zł. Przy zamówieniu od 300 zł dopłacasz tylko 10 zł, a od 500 zł wysyłka jest gratis. Same akcesoria: odbiór w punkcie Pocztex 15 zł, kurier InPost lub Pocztex 25 zł, gratis od 300 zł.', link:{href: home + '#dostawa', label:'Zasady dostawy'}, keys:'koszt cena dostawa darmowa gratis kurier inpost punkt próg ile kosztuje wysyłka'},
+    {id:'guarantee', q:'Co, jeśli pająk dotrze w złym stanie?', chip:'Gwarancja żywej dostawy', a:'Każde zwierzę obejmuje gwarancja żywej dostawy. Sposób zgłoszenia opisuje regulamin sklepu.', keys:'gwarancja martwy padł nieżywy reklamacja zgłoszenie zły stan'},
+    {id:'winter', q:'Czy wysyłacie zimą?', chip:'Wysyłka zimą', a:() => `${t('Pająki wysyłamy wyłącznie w sprzyjających warunkach. Śledzimy prognozy i w razie potrzeby przesuwamy termin wysyłki.')} ${t('Zimą dokładamy heatpack, który ogrzewa przesyłkę w drodze.')}`, keys:'zima zimą mróz zimno pogoda heatpack ogrzewacz upał lato'},
+    {id:'cites', q:'Czy dostanę dokumenty CITES?', chip:'Dokumenty CITES', a:'Gatunki objęte CITES (np. <i>Brachypelma</i>) wysyłamy z dokumentem hodowlanego pochodzenia od powiatowego lekarza weterynarii.', keys:'cites dokument dokumenty zaświadczenie papiery legalny chroniony'},
+    {id:'eu', q:'Wysyłacie za granicę?', chip:'Wysyłka do UE', a:'Tak, do krajów Unii Europejskiej. Żywe zwierzęta wysyłamy wyłącznie kurierem ekspresowym z gwarancją żywej dostawy (UPS Express lub FedEx Priority). Koszt zobaczysz w koszyku po wybraniu kraju.', keys:'zagranica zagranicę granicę unia europa niemcy niemiec niemczech czechy czech austria holandia francja słowacja ups fedex międzynarodowa kraj kraje'},
+    {id:'beginner', q:'Jaki pająk będzie najlepszy na początek?', chip:'Pierwszy pająk', a:'Na start polecamy spokojne gatunki naziemne: ptasznika czerwonokolanowego, kędzierzawego albo węglanego. Najprościej zacząć od zestawu Pierwszy Pająk z terrarium i instrukcją. Nie wiesz, którego wybrać? Rozwiąż nasz krótki quiz.', link:{href: home + '#quiz', label:'Rozwiąż quiz'}, keys:'początek pierwszy początkujący łatwy spokojny polecacie wybrać zestaw quiz'},
+    {id:'legend', q:'Co znaczy L i DC?', chip:'Rozmiary L i DC', a:'<b>L1, L2, L3…</b> to liczba wylinek. Im wyższa, tym większy i starszy pająk, a u młodych płci nie da się jeszcze ustalić.<br> <b>DC</b> to długość ciała w centymetrach, bez odnóży. Przy podrośniętych okazach podajemy też płeć.', keys:'wylinka wylinki oznaczenie długość ciała młode płeć'},
+    {id:'size', q:'Jaką wielkość wybrać?', a:'Młode (L1, L2…) są najtańsze i pozwalają obserwować cały rozwój, ale ich płci nie da się jeszcze ustalić. Podrośnięte okazy z podaną płcią i długością ciała (DC) kosztują więcej, za to wiesz, kogo kupujesz. Samce żyją znacznie krócej niż samice.', keys:'wielkość wybrać młode dorosły samica samiec różnica żyje'},
+    {id:'pay', q:'Jak mogę zapłacić?', chip:'Płatności', a:'Szybkie płatności online, przelew tradycyjny albo płatność przy odbiorze osobistym.', keys:'płatność zapłacić przelew online karta blik odbiór osobisty'},
+    {id:'roaches', q:'Czy mogę zamówić karaczany?', a:'Zamówienia z karaczanami wysyłamy wyłącznie w usłudze transportu żywych zwierząt.', keys:'karaczany karaczan owady karmowe karma pokarm'},
+    {id:'promo', q:'Jakie są teraz promocje?', chip:'Promocje', a:'Black Week 2026: młody ptasznik za 1 zł do zestawu Pierwszy Pająk, a Black Week Box nawet 50% taniej.', link:{href: home + '#black-week', label:'Zobacz ofertę'}, keys:'promocja promocje black week rabat taniej zniżka box mystery'},
+  ];
+
+  window.mountArgiopeQA = (opts = {}) => {
+    const base = common(opts.home || '');
+    return QA.mount(Object.assign({
+      fab: `<span class="qa-ico">${SPIDER}</span>`, fabText: 'Pytania?',
+      headArt: `<span class="qa-ico">${SPIDER}</span>`,
+      title: 'Zapytaj hodowcę', subtitle: 'odpowiedzi od razu',
+      greeting: 'Dzień dobry! Pomogę wybrać pająka i odpowiem na pytania o wysyłkę, gwarancję i dokumenty. Wybierz pytanie albo napisz własne.',
+      chipsTitle: 'Najczęstsze pytania', moreTitle: 'Może jeszcze:',
+      noMatch: 'Na to nie znam jeszcze dobrej odpowiedzi. Wybierz temat poniżej albo napisz do hodowcy.',
+      humanLabel: 'Napisz do hodowcy',
+      human: () => `<p>${t('Najlepiej przez formularz kontaktowy sklepu. Doradzamy z doświadczenia hodowcy, nie z katalogu.')}</p><a class="qa-link" href="https://argiopeterra.pl/pl/contact" target="_blank" rel="noopener">${t('Formularz kontaktowy')} →</a>`,
+      placeholder: 'Napisz pytanie…', inputLabel: 'Twoje pytanie', sendLabel: 'Wyślij', closeLabel: 'Zamknij',
+      note: 'Odpowiedzi na podstawie informacji ze sklepu. Konkretny okaz potwierdzi hodowca.',
+      teaser: 'Masz pytanie przed wyborem? Odpowiem od razu.', fabLabel: 'Zapytaj hodowcę',
+      entries: () => base,
+      chips: () => ['beginner', 'ship', 'cost', 'guarantee', 'cites', 'eu'],
+    }, opts.extra ? opts.extra(base) : {}));
+  };
+})();
+</script>
+<script>mountArgiopeQA();</script>
 </body>
 </html>
