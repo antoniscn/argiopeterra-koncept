@@ -192,7 +192,8 @@
   .tab{border:1px solid var(--line-2);background:none;border-radius:999px;height:42px;padding:0 18px;font-weight:600;font-size:15px;color:var(--muted)}
   .tab:hover{color:var(--text);border-color:var(--faint)}
   .tab[aria-selected="true"]{background:var(--text);border-color:var(--text);color:var(--bg)}
-  .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+  .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:20px;row-gap:0;margin-bottom:-20px;--rg:20px}
+  .grid > *{margin-bottom:var(--rg)}
   .card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:border-color .2s,transform .2s}
   .card:hover{border-color:var(--line-2);transform:translateY(-2px)}
   .card-img{position:relative;aspect-ratio:4/3;max-width:100%;background:#000;overflow:hidden}
@@ -207,12 +208,21 @@
   .fav svg{width:20px;height:20px}
   .fav[aria-pressed="true"] svg{fill:var(--gold);color:var(--gold)}
   .card-body{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+  /* karty w rzędzie dzielą wiersze (subgrid): rodzaj, nazwa, łacina, poziom, cena i przycisk stoją w jednej linii */
+  .grid .card{display:grid;grid-row:span 6;grid-template-rows:subgrid;row-gap:0}
+  .grid .card-body{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:0}
+  .card-body > .kind{grid-row:1}
+  .card-body > h3{grid-row:2}
+  .card-body > .lat,.card-body > .plain{grid-row:3}
+  .card-body > .level{grid-row:4;justify-self:start;align-self:start}
+  .card-body > .card-foot{grid-row:5;align-self:end}
   .kind{font-size:13.5px;color:var(--faint);font-weight:600}
   .card h3{margin:4px 0 2px;font-size:18px;line-height:1.3;font-weight:700}
   .card h3 a:hover{color:var(--gold)}
   .card .lat{font-size:15px;line-height:1.4;color:var(--muted)}
   .card .plain{font-size:15px;line-height:1.4;color:var(--muted)}
-  .level{display:inline-flex;align-items:center;gap:7px;margin-top:12px;font-size:13.5px;font-weight:600;color:var(--muted)}
+  .level{display:inline-flex;align-items:flex-start;gap:7px;margin-top:12px;font-size:13.5px;line-height:20px;font-weight:600;color:var(--muted)}
+  .level .dot{margin-top:6px}
   .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
   .dot.low{background:var(--gold)} .dot.last{background:var(--sale)} .dot.out{background:var(--out)}
   /* cena nad przyciskiem na całą szerokość: ten sam układ w każdym języku, długie napisy się mieszczą */
@@ -289,20 +299,34 @@
   .bw-card{display:grid;grid-template-columns:1fr 1fr;border-radius:20px;overflow:hidden;border:1px solid var(--line-2);background:var(--surface);min-height:320px}
   .bw-card .txt{padding:30px;display:flex;flex-direction:column;min-width:0}
   .bw-card .kick{font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
-  .bw-card h3{font:800 30px/1.1 var(--serif);margin:10px 0 12px}
+  .bw-card h3{font:800 25px/1.15 var(--serif);margin:10px 0 12px}
   .bw-card p{color:var(--muted);margin:0 0 20px;font-size:16px}
   .bw-card .btn{margin-top:auto;align-self:flex-start;height:48px;font-size:15.5px}
   .bw-card img{width:100%;height:100%;object-fit:contain;background:#000}
   .bw-card img.on-gold{background:#f3b21f}
-  .bw-card .big{font:800 62px/1 var(--serif);color:var(--gold)}
+  .bw-card .big{font:800 62px/1 var(--serif);color:var(--gold);margin-top:6px}
+  /* obok siebie karty dzielą wiersze (subgrid): tytuły, opisy i przyciski w jednej linii */
+  @media (min-width:901px){
+    .bw-grid{row-gap:0}
+    .bw-card{grid-row:span 5;grid-template-rows:subgrid;row-gap:0}
+    .bw-card .txt{grid-column:1;grid-row:1 / span 5;display:grid;grid-template-rows:subgrid;row-gap:0}
+    .bw-card .kick{grid-row:1}
+    .bw-card .big{grid-row:2}
+    .bw-card h3{grid-row:3}
+    .bw-card p{grid-row:4}
+    .bw-card .btn{grid-row:5;align-self:end;justify-self:start}
+    .bw-card img{grid-column:2;grid-row:1 / span 5}
+  }
 
   /* półka */
-  .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-  .book{display:grid;grid-template-columns:116px minmax(0,1fr);gap:18px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
-  .book img{width:116px;height:116px;object-fit:cover;border-radius:10px}
-  .book b{display:block;font-size:17px;line-height:1.3}
-  .book span{display:block;color:var(--muted);font-size:14.5px;margin-top:2px}
-  .book .price{margin-top:10px;font-size:18px}
+  .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:20px;row-gap:0;margin-bottom:-20px;grid-auto-rows:1fr auto auto auto 1fr}
+  .shelf > *{margin-bottom:20px}
+  .book{display:grid;grid-template-columns:116px minmax(0,1fr);grid-row:span 5;grid-template-rows:subgrid;column-gap:18px;row-gap:0;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+  .book img{grid-column:1;grid-row:1 / span 5;align-self:center;width:116px;height:116px;object-fit:cover;border-radius:10px}
+  .book > div{grid-column:2;grid-row:2 / span 3;display:grid;grid-template-rows:subgrid;row-gap:0;min-width:0}
+  .book b{grid-row:1;display:block;font-size:17px;line-height:1.3}
+  .book span{grid-row:2;display:block;color:var(--muted);font-size:14.5px;margin-top:2px}
+  .book .price{grid-row:3;margin-top:10px;font-size:18px}
 
   /* dostawa */
   .ship-sec{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
@@ -333,9 +357,13 @@
 
   /* stopka */
   footer{padding-block:64px 32px;color:var(--muted);font-size:15px}
-  .foot{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:32px}
-  .foot h4{color:var(--text);font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 14px}
-  .foot ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+  .foot{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,4fr);gap:32px}
+  .foot-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:32px;row-gap:0;margin-bottom:-28px}
+  .foot-links > div{margin-bottom:28px}
+  .foot-links > div{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:0;min-width:0}
+  .foot h4{grid-row:1;color:var(--text);font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 14px}
+  .foot ul{grid-row:2 / span 4;list-style:none;padding:0;margin:0;display:grid;grid-template-rows:subgrid;row-gap:0}
+  .foot li + li{padding-top:8px}
   .foot a:hover{color:var(--gold)}
   .foot .brand img{height:42px;width:auto;mix-blend-mode:lighten;margin-bottom:16px}
   .foot .brand p{margin:0;max-width:22em}
@@ -356,8 +384,7 @@
     .burger{display:grid}
     .header .wrap{justify-content:space-between}
     .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-    .foot{grid-template-columns:1fr 1fr 1fr}
-    .foot .brand{grid-column:1/-1}
+    .foot{grid-template-columns:1fr}
   }
   @media (max-width:900px){
     section{padding-block:72px}
@@ -370,7 +397,7 @@
     .cat.big{grid-row:span 1}
     .first-grid,.quiz,.ship-grid{grid-template-columns:1fr;gap:36px}
     .bw-grid,.shelf{grid-template-columns:1fr}
-    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;margin-bottom:-14px;--rg:14px}
   }
   @media (max-width:600px){
     body{font-size:16px}
@@ -389,7 +416,7 @@
     .trust li,.trust li:nth-child(even){padding:16px 0;border-left:0;border-top:1px solid var(--line)}
     .trust li:first-child{border-top:0}
     .cats{grid-template-columns:1fr;grid-auto-rows:200px}
-    .grid{gap:12px}
+    .grid{column-gap:12px;margin-bottom:-12px;--rg:12px}
     .card-body{padding:12px 12px 14px}
     .card h3{font-size:16px}
     .card .lat,.card .plain{font-size:14px}
@@ -409,7 +436,7 @@
     .book img{width:96px;height:96px}
     .rates{padding:20px}
     .rates td{white-space:normal}
-    .foot{grid-template-columns:1fr 1fr}
+    .foot-links{grid-template-columns:repeat(2,minmax(0,1fr))}
     .specimen figcaption{flex-direction:column;align-items:flex-start;gap:6px}
   }
   /* węższy ekran komputera: menu w jednej linii także w dłuższych językach */
@@ -670,7 +697,7 @@
           <div class="txt">
             <span class="kick">Do zestawu Pierwszy Pająk</span>
             <div class="big">1 zł</div>
-            <h3 style="font-size:25px">za młodego ptasznika</h3>
+            <h3>za młodego ptasznika</h3>
             <p>Kupujesz zestaw startowy, pająka dostajesz prawie w prezencie. Wersja z samcem skakuna kosztuje 89 zł.</p>
             <button class="btn btn-gold" data-add="Zestaw Pierwszy Pająk + młody ptasznik za 1 zł">Do koszyka za 79 zł</button>
           </div>
@@ -679,6 +706,7 @@
         <article class="bw-card">
           <div class="txt">
             <span class="kick">Mystery Box</span>
+            <div class="big">−50%</div>
             <h3>Black Week Box</h3>
             <p>Niespodzianka w pudełku, nawet 50% taniej niż przy zakupie osobno. Zawartość odkrywasz po rozpakowaniu.</p>
             <button class="btn btn-gold" data-add="Mystery Box: Black Week Box">Do koszyka za 100 zł</button>
@@ -751,10 +779,12 @@
         <img src="assets/logo.jpg" alt="ArgiopeTerra">
         <p>Egzotyczne bezkręgowce z gwarancją żywej dostawy. Ptaszniki, pająki, pajęczaki i wszystko, czego potrzebują.</p>
       </div>
+      <div class="foot-links">
       <div><h4>Pomoc</h4><ul><li><a href="#pomoc">Zwroty i reklamacje</a></li><li><a href="#pomoc">Pytania i odpowiedzi</a></li><li><a href="#pomoc">Jak kupować?</a></li><li><a href="#pomoc">Regulamin</a></li></ul></div>
       <div><h4>Dostawa</h4><ul><li><a href="#dostawa">Płatność i dostawa</a></li><li><a href="#dostawa">Wysyłka zwierząt</a></li><li><a href="#dostawa">Shipping (EN)</a></li></ul></div>
       <div><h4>Moje konto</h4><ul><li><a href="#tresc">Twoje zamówienia</a></li><li><a href="#tresc">Ustawienia konta</a></li><li><a href="#tresc">Przechowalnia</a></li></ul></div>
       <div><h4>O nas</h4><ul><li><a href="#pomoc">Kontakt</a></li><li><a href="#black-week">Promocje</a></li><li><a href="#polecane">Nowości</a></li></ul></div>
+      </div>
     </div>
     <div class="foot-bot">
       <span>Projekt koncepcyjny. Nazwa, logo, zdjęcia, ceny i opisy pochodzą ze sklepu argiopeterra.pl (stan na 28.11.2026).</span>
