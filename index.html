@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Koncept ArgiopeTerra</title>
+<meta name="robots" content="noindex">
+<meta name="i18n-hash" content="on">
+<script>
+  /* Język: #kod w adresie, potem wybór z tej wizyty, potem polski. Do wczytania tłumaczenia strona jest ukryta. */
+  (function(){
+    var c = ['pl','en','de','cs','uk','es','fr','it'], h = location.hash.slice(1).toLowerCase(), s = null, d = document.documentElement;
+    try { s = sessionStorage.getItem('lang'); } catch(e){ if(/^i18n:/.test(window.name)) s = window.name.slice(5); }
+    var l = c.indexOf(h) > -1 ? h : c.indexOf(s) > -1 ? s : 'pl';
+    window.__lang = l; d.lang = l;
+    if(l !== 'pl'){ d.classList.add('i18n-wait'); setTimeout(function(){ d.classList.remove('i18n-wait'); }, 2500); }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Układ: sklep w jednej kolumnie treści (max 1240 px); sekcje oddzielone liniami, karty tylko tam, gdzie coś się kupuje.
+     Marka ArgiopeTerra: czerń + złoto, Playfair Display (nagłówki, proste) + Open Sans (tekst, nazwy łacińskie kursywą). */
+  :root{
+    color-scheme:dark;
+    --bg:#0c0b0a; --surface:#151311; --surface-2:#1d1a17; --line:#2d2924; --line-2:#3b362f;
+    --text:#f4efe6; --muted:#b9b1a3; --faint:#8f877a;
+    --gold:#f0b23a; --gold-2:#ffc85c; --gold-ink:#1b1407; --sale:#ff7a59; --ok:#9fd38a; --out:#5d574f; --okink:#2f7a1f;
+    --radius:14px; --wrap:1240px;
+    --serif:"Playfair Display", Georgia, "Times New Roman", serif;
+    --sans:"Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font:400 16.5px/1.6 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:70;background:var(--bg)}
+  img{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;cursor:pointer}
+  h1,h2,h3{text-wrap:balance}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .skip{position:absolute;left:12px;top:-80px;z-index:100;background:var(--gold);color:var(--gold-ink);font-weight:700;padding:10px 16px;border-radius:10px}
+  .skip:focus{top:12px}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+  .lat,i.lat{font-family:var(--sans);font-style:italic}
+
+  /* ---------- koncepcja + promo ---------- */
+  .concept{background:var(--surface-2);border-bottom:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+  .concept .wrap{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;align-items:center;min-height:36px;padding-block:6px;text-align:center}
+  .concept b{color:var(--text);font-weight:600}
+  .concept a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+  .promo{background:var(--gold);color:var(--gold-ink);font-weight:600;font-size:15px}
+  .promo .wrap{display:flex;gap:6px 16px;align-items:center;justify-content:center;min-height:42px;text-align:center;flex-wrap:wrap;padding-block:6px}
+  .promo b{font-weight:800}
+  .promo a{text-decoration:underline;text-underline-offset:3px;font-weight:700;white-space:nowrap}
+
+  /* ---------- nagłówek ---------- */
+  .header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(12,11,10,.94);backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid var(--line)}
+  .header .wrap{display:flex;align-items:center;gap:20px;height:76px}
+  .logo{display:flex;align-items:center;flex:none}
+  .logo img{height:46px;width:auto;mix-blend-mode:lighten}
+  .nav{display:flex;gap:2px;align-items:center;margin:0 auto 0 0;padding:0;list-style:none}
+  .nav > li{position:relative}
+  .nav-link{display:flex;align-items:center;gap:6px;padding:10px 10px;border-radius:10px;font-weight:600;font-size:15.5px;color:var(--text);background:none;border:0;white-space:nowrap}
+  .nav-link:hover,.nav li:focus-within > .nav-link{background:var(--surface-2)}
+  .nav-link.is-hot{color:var(--gold)}
+  .nav-link svg{width:14px;height:14px;opacity:.7}
+  .mega{position:absolute;left:-12px;top:100%;padding-top:10px;display:none}
+  .nav li:hover .mega,.nav li:focus-within .mega{display:block}
+  .mega-in{background:var(--surface);border:1px solid var(--line-2);border-radius:var(--radius);padding:22px;display:grid;grid-template-columns:repeat(3,210px);gap:26px;box-shadow:0 30px 60px -20px rgba(0,0,0,.75)}
+  .mega h4{margin:0;font:700 18px var(--serif)}
+  .mega .sub{font:italic 400 14px var(--sans);color:var(--faint);margin:2px 0 12px}
+  .mega a{display:block;padding:5px 0;color:var(--muted);font-size:15px}
+  .mega a:hover{color:var(--gold)}
+  .mega a.all{color:var(--gold);font-weight:600}
+  .tools{display:flex;align-items:center;gap:6px}
+  .icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid transparent;background:none;display:grid;place-items:center;position:relative}
+  .icon-btn:hover{background:var(--surface-2);border-color:var(--line)}
+  .icon-btn svg{width:22px;height:22px}
+  /* przełącznik języka */
+  .i18n-wait body{opacity:0}
+  .lsw{position:relative}
+  .lsw-btn{display:flex;align-items:center;gap:6px;height:44px;padding:0 10px 0 11px;border-radius:12px;border:1px solid var(--line);background:none;font-weight:700;font-size:14px;letter-spacing:.04em;color:var(--muted)}
+  .lsw-btn:hover,.lsw-btn[aria-expanded="true"]{color:var(--text);border-color:var(--line-2);background:var(--surface-2)}
+  .lsw-btn svg{width:17px;height:17px;flex:none}
+  .lsw-btn .lsw-caret{width:13px;height:13px;opacity:.7}
+  .lsw-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:214px;padding:6px;display:grid;gap:2px;background:var(--surface);border:1px solid var(--line-2);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+  .lsw-item{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:none;text-align:left;font-weight:600;font-size:15px;color:var(--text)}
+  .lsw-item:hover{background:var(--surface-2)}
+  .lsw-item .lsw-c{width:24px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--faint)}
+  .lsw-item[aria-pressed="true"],.lsw-item[aria-pressed="true"] .lsw-c{color:var(--gold)}
+  .lsw-list{display:flex;flex-wrap:wrap;gap:4px 14px}
+  .lsw-list button{padding:2px 0;border:0;background:none;color:inherit;font:inherit}
+  .lsw-list button:hover{color:var(--text)}
+  .lsw-list button[aria-pressed="true"]{color:var(--gold);font-weight:600}
+  .mnav .lsw-list{margin-top:auto;padding-top:24px;gap:8px}
+  .mnav .lsw-list button{padding:9px 14px;border:1px solid var(--line-2);border-radius:999px;font-size:15px;font-weight:600;color:var(--muted)}
+  .mnav .lsw-list button[aria-pressed="true"]{color:var(--gold-ink);background:var(--gold);border-color:var(--gold)}
+  .cart-count{position:absolute;top:4px;right:2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--gold);color:var(--gold-ink);font-size:12px;font-weight:800;display:grid;place-items:center;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+  .cart-count.on{transform:scale(1)}
+  .burger{display:none}
+  /* dopasowanie nagłówka do długości tekstu (I18N.fit): 1 = ciaśniejsze menu, 2 = menu pod przyciskiem */
+  .header .wrap.fit-1 .nav-link{font-size:14.5px;padding:10px 7px}
+  .header .wrap.fit-1 .lsw-btn .lsw-caret{display:none}
+  .header .wrap.fit-2{justify-content:space-between}
+  .header .wrap.fit-2 .nav{display:none}
+  .header .wrap.fit-2 .burger{display:grid}
+  .search{border-top:1px solid var(--line)}
+  .search .wrap{padding-block:14px}
+  .search input{width:100%;height:52px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);padding:0 18px;font:500 16.5px var(--sans)}
+  .search input::placeholder{color:var(--faint)}
+  .hints{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:14px;color:var(--faint)}
+  .hints button{border:1px solid var(--line);background:none;border-radius:999px;padding:4px 12px;color:var(--muted)}
+  .hints button:hover{border-color:var(--gold);color:var(--gold)}
+
+  /* ---------- przyciski ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 26px;border-radius:12px;font-weight:700;font-size:16.5px;border:1.5px solid transparent;background:transparent;transition:transform .12s,background .2s,border-color .2s,color .2s}
+  .btn:active{transform:translateY(1px)}
+  .btn svg{width:18px;height:18px;flex:none}
+  .btn-gold{background:var(--gold);color:var(--gold-ink)}
+  .btn-gold:hover{background:var(--gold-2)}
+  .btn-line{border-color:var(--line-2);color:var(--text)}
+  .btn-line:hover{border-color:var(--gold);color:var(--gold)}
+
+  /* ---------- hero ---------- */
+  .hero{border-bottom:1px solid var(--line)}
+  .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding-block:72px 80px}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:13.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .eyebrow::before{content:"";width:28px;height:1.5px;background:currentColor}
+  .hero h1{font:800 clamp(2.6rem,5vw,4.3rem)/1.05 var(--serif);letter-spacing:-.01em;margin:18px 0 22px}
+  .hero h1 em{font-style:normal;color:var(--gold)}
+  .lead{font-size:19px;line-height:1.6;color:var(--muted);max-width:34em;margin:0 0 30px}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap}
+  .hero-note{display:flex;gap:12px 24px;flex-wrap:wrap;margin-top:30px;color:var(--muted);font-size:15px}
+  .hero-note span{display:flex;gap:8px;align-items:center}
+  .hero-note svg{width:18px;height:18px;color:var(--gold)}
+  .specimen{display:block;margin:0;border-radius:20px;overflow:hidden;border:1px solid var(--line-2);background:var(--surface);box-shadow:0 40px 80px -30px rgba(0,0,0,.85);transition:border-color .2s}
+  .specimen:hover{border-color:var(--gold)}
+  .specimen .ph{position:relative}
+  .specimen img{width:100%;aspect-ratio:4/3.3;max-width:100%;object-fit:cover}
+  .specimen figcaption{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;border-top:1px solid var(--line)}
+  .specimen .nm{font:italic 600 19px/1.3 var(--sans)}
+  .specimen .meta{font-size:14.5px;color:var(--muted);margin-top:2px}
+  .specimen .pr{font-weight:800;font-size:19px;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tag-float{position:absolute;top:16px;left:16px;background:rgba(12,11,10,.82);border:1px solid var(--line-2);backdrop-filter:blur(6px);border-radius:999px;padding:6px 13px;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+
+  /* ---------- gwarancje ---------- */
+  .trust{background:var(--surface);border-bottom:1px solid var(--line)}
+  .trust ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .trust li{display:flex;gap:14px;padding:26px 22px;align-items:flex-start;border-left:1px solid var(--line)}
+  .trust li:first-child{border-left:0;padding-left:0}
+  .trust svg{width:30px;height:30px;color:var(--gold);flex:none;margin-top:2px}
+  .trust b{display:block;font-size:16.5px;line-height:1.3}
+  .trust span{font-size:14.5px;color:var(--muted);line-height:1.45}
+
+  /* ---------- sekcje ---------- */
+  section{padding-block:96px;scroll-margin-top:84px}
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:38px;flex-wrap:wrap}
+  .h2,.sec-head h2{font:700 clamp(2rem,3.5vw,2.9rem)/1.1 var(--serif);margin:12px 0 0}
+  .sec-head p{color:var(--muted);max-width:36em;margin:12px 0 0;font-size:17.5px}
+  .link-more{display:inline-flex;gap:8px;align-items:center;font-weight:700;color:var(--gold);white-space:nowrap}
+  .link-more:hover{text-decoration:underline;text-underline-offset:4px}
+  .link-more svg{width:18px;height:18px}
+
+  /* kategorie */
+  .cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:250px;gap:16px}
+  .cat{position:relative;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:var(--surface);isolation:isolate}
+  .cat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+  .cat::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(12,11,10,0) 30%,rgba(12,11,10,.92) 100%)}
+  .cat:hover img{transform:scale(1.05)}
+  .cat:hover{border-color:var(--line-2)}
+  .cat-body{position:absolute;left:0;right:0;bottom:0;padding:22px 24px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+  .cat h3{margin:0;font:700 25px/1.15 var(--serif)}
+  .cat .sci{font:italic 400 15px var(--sans);color:var(--muted)}
+  .cat .count{font-size:14.5px;color:var(--muted);margin-top:4px}
+  .cat .arrow{width:42px;height:42px;border-radius:50%;background:var(--gold);color:var(--gold-ink);display:grid;place-items:center;flex:none;opacity:0;transform:translateX(-6px);transition:.25s}
+  .cat .arrow svg{width:20px;height:20px}
+  .cat:hover .arrow,.cat:focus-visible .arrow{opacity:1;transform:none}
+  .cat.big{grid-row:span 2}
+  .cat.text{padding:24px;display:flex;flex-direction:column;justify-content:space-between}
+  .cat.text::after{display:none}
+  .cat.text ul{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+  .cat.text li{border:1px solid var(--line-2);border-radius:999px;padding:5px 13px;font-size:14.5px;color:var(--muted)}
+  .cat.text .cat-body{position:static;padding:0}
+  .cat.text .arrow{opacity:1;transform:none}
+
+  /* produkty */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tab{border:1px solid var(--line-2);background:none;border-radius:999px;height:42px;padding:0 18px;font-weight:600;font-size:15px;color:var(--muted)}
+  .tab:hover{color:var(--text);border-color:var(--faint)}
+  .tab[aria-selected="true"]{background:var(--text);border-color:var(--text);color:var(--bg)}
+  .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+  .card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:border-color .2s,transform .2s}
+  .card:hover{border-color:var(--line-2);transform:translateY(-2px)}
+  .card-img{position:relative;aspect-ratio:4/3;max-width:100%;background:#000;overflow:hidden}
+  .card-img > a{display:block;height:100%}
+  .card-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+  .card:hover .card-img img{transform:scale(1.04)}
+  .badges{position:absolute;top:12px;left:12px;display:flex;gap:6px;flex-wrap:wrap}
+  .badge{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:5px 9px;border-radius:7px;background:var(--text);color:var(--bg)}
+  .badge.gold{background:var(--gold);color:var(--gold-ink)}
+  .badge.dark{background:rgba(12,11,10,.85);color:var(--muted);border:1px solid var(--line-2)}
+  .fav{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(12,11,10,.72);display:grid;place-items:center;backdrop-filter:blur(4px)}
+  .fav svg{width:20px;height:20px}
+  .fav[aria-pressed="true"] svg{fill:var(--gold);color:var(--gold)}
+  .card-body{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+  .kind{font-size:13.5px;color:var(--faint);font-weight:600}
+  .card h3{margin:4px 0 2px;font-size:18px;line-height:1.3;font-weight:700}
+  .card h3 a:hover{color:var(--gold)}
+  .card .lat{font-size:15px;line-height:1.4;color:var(--muted)}
+  .card .plain{font-size:15px;line-height:1.4;color:var(--muted)}
+  .level{display:inline-flex;align-items:center;gap:7px;margin-top:12px;font-size:13.5px;font-weight:600;color:var(--muted)}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+  .dot.low{background:var(--gold)} .dot.last{background:var(--sale)} .dot.out{background:var(--out)}
+  /* cena nad przyciskiem na całą szerokość: ten sam układ w każdym języku, długie napisy się mieszczą */
+  .card-foot{margin-top:auto;padding-top:16px;display:flex;flex-direction:column;align-items:stretch;gap:12px}
+  .card-foot .add{justify-content:center}
+  .price{font-weight:800;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .price small{display:block;font-size:12.5px;font-weight:500;color:var(--faint);margin-bottom:2px}
+  .price s{font-size:14px;color:var(--faint);font-weight:500;margin-left:6px}
+  .card.is-out .price{color:var(--muted)}
+  .add{height:44px;padding:0 15px;border-radius:10px;border:1.5px solid var(--gold);background:none;color:var(--gold);font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;white-space:nowrap;transition:.2s}
+  .add:hover,.add.done{background:var(--gold);color:var(--gold-ink)}
+  .add svg{width:18px;height:18px}
+  .add.notify{border-color:var(--line-2);color:var(--text)}
+  .add.notify:hover{border-color:var(--gold);background:none;color:var(--gold)}
+
+  /* pierwszy pająk */
+  .first{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .first-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:start}
+  .flatlay{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line-2);aspect-ratio:800/534;max-width:100%}
+  .flatlay img{width:100%;height:100%;object-fit:cover}
+  .hot{position:absolute;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;border:0;background:var(--gold);color:var(--gold-ink);font-weight:800;font-size:14px;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(240,178,58,.25)}
+  .hot:hover,.hot.on{box-shadow:0 0 0 9px rgba(240,178,58,.38)}
+  .hot-tip{position:absolute;transform:translate(-50%,calc(-100% - 26px));background:var(--bg);border:1px solid var(--line-2);border-radius:10px;padding:8px 12px;font-size:14.5px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+  .hot-tip.on{opacity:1}
+  .kit-list{columns:2;column-gap:28px;margin:24px 0 0;padding:0;list-style:none;counter-reset:k}
+  .kit-list li{counter-increment:k;display:flex;gap:10px;align-items:baseline;padding-block:6px;break-inside:avoid;color:var(--muted);font-size:15.5px}
+  .kit-list li::before{content:counter(k);flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;font-size:12.5px;font-weight:800;color:var(--gold)}
+  .kit-list li.on{color:var(--text)}
+  .first .lead{margin:16px 0 26px;font-size:17.5px}
+  .kits{display:grid;gap:12px}
+  .kit{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;padding:16px 18px;border:1.5px solid var(--line-2);border-radius:14px;cursor:pointer;transition:border-color .2s,background .2s}
+  .kit:hover{border-color:var(--faint)}
+  .kit input{appearance:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line-2);margin:0;display:grid;place-items:center}
+  .kit input:checked{border-color:var(--gold)}
+  .kit input:checked::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--gold)}
+  .kit:has(input:checked){border-color:var(--gold);background:rgba(240,178,58,.06)}
+  .kit b{display:block;font-size:17px}
+  .kit span{font-size:14.5px;color:var(--muted)}
+  .kit .p{font-weight:700;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .kit .bw{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--gold);color:var(--gold-ink);border-radius:6px;padding:2px 7px;vertical-align:2px}
+  .first .cta-row{margin-top:22px}
+  .docs{display:flex;gap:12px;align-items:flex-start;margin-top:22px;padding:16px 18px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:15px;color:var(--muted)}
+  .docs svg{width:24px;height:24px;color:var(--gold);flex:none}
+
+  /* quiz */
+  .quiz{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
+  .quiz-intro p{color:var(--muted);font-size:17.5px}
+  .quiz-intro ul{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:12px}
+  .quiz-intro li{display:flex;gap:12px;color:var(--muted)}
+  .quiz-intro li svg{width:22px;height:22px;color:var(--gold);flex:none;margin-top:2px}
+  .quiz-box{background:var(--surface);border:1px solid var(--line-2);border-radius:20px;padding:32px;min-height:430px;display:flex;flex-direction:column}
+  .q-progress{display:flex;gap:6px;margin-bottom:26px}
+  .q-progress i{flex:1;height:4px;border-radius:2px;background:var(--line-2)}
+  .q-progress i.on{background:var(--gold)}
+  .q-step{font-size:13.5px;font-weight:700;color:var(--faint);letter-spacing:.06em;text-transform:uppercase}
+  .q-title{font:700 27px/1.2 var(--serif);margin:8px 0 22px}
+  .q-opts{display:grid;gap:10px}
+  .q-opt{text-align:left;display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:14px;border:1.5px solid var(--line-2);background:var(--bg);font-size:16.5px;font-weight:600;transition:border-color .15s}
+  .q-opt:hover{border-color:var(--gold)}
+  .q-opt small{display:block;font-weight:400;font-size:14.5px;color:var(--muted)}
+  .q-opt .ico{width:44px;height:44px;border-radius:12px;background:var(--surface-2);display:grid;place-items:center;flex:none;color:var(--gold)}
+  .q-opt .ico svg{width:24px;height:24px}
+  .q-back{margin-top:auto;padding-top:18px;background:none;border:0;color:var(--muted);font-weight:600;align-self:flex-start}
+  .q-back:hover{color:var(--text)}
+  .q-result{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start;margin-top:14px}
+  .q-result img{border-radius:14px;aspect-ratio:1;object-fit:cover;width:100%;max-width:100%}
+  .q-result h3{margin:0;font:700 24px/1.2 var(--serif)}
+  .q-result .lat{display:block;font-size:16px;margin:4px 0 0;color:var(--muted)}
+  .q-result p{color:var(--muted);margin:12px 0 18px}
+  .q-result .btn{height:48px;font-size:15.5px;padding:0 18px}
+
+  /* black week */
+  .bw-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .bw-card{display:grid;grid-template-columns:1fr 1fr;border-radius:20px;overflow:hidden;border:1px solid var(--line-2);background:var(--surface);min-height:320px}
+  .bw-card .txt{padding:30px;display:flex;flex-direction:column;min-width:0}
+  .bw-card .kick{font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+  .bw-card h3{font:800 30px/1.1 var(--serif);margin:10px 0 12px}
+  .bw-card p{color:var(--muted);margin:0 0 20px;font-size:16px}
+  .bw-card .btn{margin-top:auto;align-self:flex-start;height:48px;font-size:15.5px}
+  .bw-card img{width:100%;height:100%;object-fit:contain;background:#000}
+  .bw-card img.on-gold{background:#f3b21f}
+  .bw-card .big{font:800 62px/1 var(--serif);color:var(--gold)}
+
+  /* półka */
+  .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+  .book{display:grid;grid-template-columns:116px minmax(0,1fr);gap:18px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+  .book img{width:116px;height:116px;object-fit:cover;border-radius:10px}
+  .book b{display:block;font-size:17px;line-height:1.3}
+  .book span{display:block;color:var(--muted);font-size:14.5px;margin-top:2px}
+  .book .price{margin-top:10px;font-size:18px}
+
+  /* dostawa */
+  .ship-sec{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .ship-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+  .steps{list-style:none;margin:26px 0 0;padding:0;counter-reset:s;display:grid;gap:4px}
+  .steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding-block:14px;border-top:1px solid var(--line)}
+  .steps li:first-child{border-top:0}
+  .steps li::before{content:counter(s);width:36px;height:36px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-weight:800;font-size:15px}
+  .steps b{display:block;font-size:17px}
+  .steps span{color:var(--muted);font-size:15.5px}
+  .rates{border:1px solid var(--line-2);border-radius:18px;background:var(--bg);padding:26px}
+  .rates h3{font:700 22px var(--serif);margin:0 0 6px}
+  .rates .tbl{overflow-x:auto}
+  .rates table{width:100%;border-collapse:collapse;font-size:15px}
+  .rates th,.rates td{text-align:left;padding:13px 0;border-top:1px solid var(--line);vertical-align:top}
+  .rates tr:first-child th,.rates tr:first-child td{border-top:0}
+  .rates th{font-weight:600;padding-right:16px}
+  .rates td{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .rates td.cost{color:var(--text);font-weight:800;padding-right:16px}
+  .rates .hl th{color:var(--gold)}
+  .rates p{margin:16px 0 0;color:var(--muted);font-size:14.5px}
+
+  /* pomoc */
+  .help{border-bottom:1px solid var(--line)}
+  .help .wrap{display:flex;justify-content:space-between;align-items:center;gap:32px;padding-block:56px;flex-wrap:wrap}
+  .help h2{font:700 clamp(1.7rem,3vw,2.3rem)/1.15 var(--serif);margin:0 0 8px}
+  .help p{margin:0;color:var(--muted);font-size:17.5px}
+
+  /* stopka */
+  footer{padding-block:64px 32px;color:var(--muted);font-size:15px}
+  .foot{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:32px}
+  .foot h4{color:var(--text);font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 14px}
+  .foot ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+  .foot a:hover{color:var(--gold)}
+  .foot .brand img{height:42px;width:auto;mix-blend-mode:lighten;margin-bottom:16px}
+  .foot .brand p{margin:0;max-width:22em}
+  .foot-bot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:48px;padding-top:24px;font-size:13.5px;color:var(--faint)}
+
+  /* toast + menu mobilne */
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,180%);background:var(--text);color:var(--bg);font-weight:600;padding:14px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:100;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 20px 40px -10px rgba(0,0,0,.6);max-width:calc(100vw - 32px)}
+  .toast.on{transform:translate(-50%,0)}
+  .toast svg{width:22px;height:22px;color:var(--okink);flex:none}
+  .mnav{position:fixed;inset:0;z-index:90;background:var(--bg);padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;overflow:auto}
+  .mnav-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+  .mnav a{display:flex;justify-content:space-between;padding:16px 4px;border-bottom:1px solid var(--line);font-size:19px;font-weight:600}
+  .mnav a.is-hot{color:var(--gold)}
+
+  /* ---------- responsywność ---------- */
+  @media (max-width:1100px){
+    .nav{display:none}
+    .burger{display:grid}
+    .header .wrap{justify-content:space-between}
+    .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .foot{grid-template-columns:1fr 1fr 1fr}
+    .foot .brand{grid-column:1/-1}
+  }
+  @media (max-width:900px){
+    section{padding-block:72px}
+    .hero .wrap{grid-template-columns:1fr;gap:40px;padding-block:44px 56px}
+    .trust ul{grid-template-columns:1fr 1fr}
+    .trust li{border-left:0;padding:20px 0;border-top:1px solid var(--line)}
+    .trust li:nth-child(-n+2){border-top:0}
+    .trust li:nth-child(even){padding-left:20px;border-left:1px solid var(--line)}
+    .cats{grid-template-columns:1fr 1fr;grid-auto-rows:220px}
+    .cat.big{grid-row:span 1}
+    .first-grid,.quiz,.ship-grid{grid-template-columns:1fr;gap:36px}
+    .bw-grid,.shelf{grid-template-columns:1fr}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  }
+  @media (max-width:600px){
+    body{font-size:16px}
+    .wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+    .concept{font-size:12.5px}
+    .promo{font-size:14px}
+    .promo .long{display:none}
+    .header .wrap{height:64px;gap:8px}
+    .logo img{height:36px}
+    .tools .acc{display:none}
+    .lsw-btn{padding:0 9px;gap:5px}
+    .lsw-btn .lsw-caret{display:none}
+    .lead{font-size:17.5px}
+    .btn{width:100%}
+    .trust ul{grid-template-columns:1fr}
+    .trust li,.trust li:nth-child(even){padding:16px 0;border-left:0;border-top:1px solid var(--line)}
+    .trust li:first-child{border-top:0}
+    .cats{grid-template-columns:1fr;grid-auto-rows:200px}
+    .grid{gap:12px}
+    .card-body{padding:12px 12px 14px}
+    .card h3{font-size:16px}
+    .card .lat,.card .plain{font-size:14px}
+    .kind{font-size:12.5px}
+    .card-foot{flex-direction:column;align-items:stretch;gap:10px}
+    .add{justify-content:center;padding:0 8px;white-space:normal;line-height:1.15;text-align:center}
+    .card .add svg{display:none}
+    .price{font-size:18.5px}
+    .kit-list{columns:1}
+    .hot{width:26px;height:26px;font-size:12.5px}
+    .quiz-box{padding:22px}
+    .q-result{grid-template-columns:1fr}
+    .q-result img{max-width:220px}
+    .bw-card{grid-template-columns:1fr}
+    .bw-card img{aspect-ratio:16/10;order:-1}
+    .book{grid-template-columns:96px minmax(0,1fr)}
+    .book img{width:96px;height:96px}
+    .rates{padding:20px}
+    .rates td{white-space:normal}
+    .foot{grid-template-columns:1fr 1fr}
+    .specimen figcaption{flex-direction:column;align-items:flex-start;gap:6px}
+  }
+  /* węższy ekran komputera: menu w jednej linii także w dłuższych językach */
+  @media (min-width:1101px) and (max-width:1280px){
+    .lsw-btn .lsw-caret{display:none}
+    .nav-link{font-size:14.5px;padding:10px 8px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#tresc">Przejdź do treści</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2" stroke-linecap="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.2 2.2 4.4-4.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/><path d="m9.5 15 1.8 1.8 3.4-3.4"/></symbol>
+    <symbol id="i-thermo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0Z"/><path d="M12 16v-5"/><path d="M17 6h2M17 9h2"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3.5V16h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6" stroke-linecap="round"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5Z"/></symbol>
+    <symbol id="i-ground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 18h18"/><path d="M6 18c1-3 3-4.5 6-4.5s5 1.5 6 4.5"/><circle cx="12" cy="10" r="2.2"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 3c3.5 0 6 2.6 6 5.5S15.5 14 12 14s-6-2.6-6-5.5S8.5 3 12 3Z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 21v-9"/><path d="M12 12c0-3 2-5 6-5 0 3-2 5-6 5ZM12 14c0-2.5-1.7-4.2-5-4.2 0 2.5 1.7 4.2 5 4.2Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="concept" role="note">
+  <div class="wrap"><span><b>Koncepcja nowej strony ArgiopeTerra.</b> To projekt poglądowy, nie oficjalny sklep.</span><a href="https://argiopeterra.pl" target="_blank" rel="noopener">Aktualny sklep: argiopeterra.pl</a></div>
+</div>
+
+<div class="promo" role="region" aria-label="Promocja">
+  <div class="wrap">
+    <span><b>Black Week 2026:</b> młody ptasznik za 1 zł do zestawu Pierwszy Pająk<span class="long"> · Black Week Box nawet 50% taniej</span></span>
+    <a href="#black-week">Zobacz ofertę</a>
+  </div>
+</div>
+
+<header class="header">
+  <div class="wrap" data-fit="2">
+    <a class="logo" href="#tresc" aria-label="ArgiopeTerra, strona główna"><img src="assets/logo.jpg" alt="ArgiopeTerra, egzotyczne bezkręgowce"></a>
+    <ul class="nav">
+      <li>
+        <button class="nav-link" aria-haspopup="true" aria-expanded="false">Zwierzęta <svg><use href="#i-down"/></svg></button>
+        <div class="mega">
+          <div class="mega-in">
+            <div><h4>Ptaszniki</h4><p class="sub">Mygalomorphae</p>
+              <a href="produkt.html#brachypelma-hamorii">Brachypelma</a><a href="produkt.html#tliltocatl-albopilosus">Tliltocatl</a><a href="produkt.html#grammostola-pulchra">Grammostola</a><a href="produkt.html#caribena-versicolor">Caribena</a><a href="produkt.html#birupes-simoroxigorum">Birupes</a><a class="all" href="#polecane">Wszystkie ptaszniki</a></div>
+            <div><h4>Pająki właściwe</h4><p class="sub">Araneomorphae</p>
+              <a href="#polecane">Skakuny</a><a href="#polecane">Poskoczowate (Eresus)</a><a href="#polecane">Pogońcowate</a><a href="#polecane">Spachaczowate</a><a class="all" href="produkt.html#platythomisus-octomaculatus">Pająk Pikachu</a></div>
+            <div><h4>Pozostałe</h4><p class="sub">i dla hodowców</p>
+              <a href="#polecane">Skorpiony</a><a href="#polecane">Owady karmowe</a><a href="#black-week">Mystery Box</a><a href="#polecane">Karta podarunkowa</a></div>
+          </div>
+        </div>
+      </li>
+      <li>
+        <button class="nav-link" aria-haspopup="true" aria-expanded="false">Akcesoria <svg><use href="#i-down"/></svg></button>
+        <div class="mega">
+          <div class="mega-in" style="grid-template-columns:210px 210px">
+            <div><h4>Terrarium</h4><p class="sub">wszystko na start</p><a href="#kategorie">Pojemniki</a><a href="#kategorie">Podłoża</a><a href="#kategorie">Elementy wystroju</a><a href="#kategorie">Spryskiwacze</a></div>
+            <div><h4>Opieka</h4><p class="sub">i transport</p><a href="#kategorie">Pęsety</a><a href="#kategorie">Heatpacki</a><a href="#kategorie">Odzież</a><a href="#polka">Książki</a></div>
+          </div>
+        </div>
+      </li>
+      <li><a class="nav-link" href="#pierwszy-pajak">Pierwszy pająk</a></li>
+      <li><a class="nav-link" href="#polka">Książki i kalendarze</a></li>
+      <li><a class="nav-link" href="#dostawa">Dostawa</a></li>
+      <li><a class="nav-link is-hot" href="#black-week">Black Week</a></li>
+    </ul>
+    <div class="tools">
+      <button class="icon-btn" id="searchBtn" aria-label="Szukaj" aria-expanded="false" aria-controls="search"><svg><use href="#i-search"/></svg></button>
+      <div data-lang-switch></div>
+      <a class="icon-btn acc" href="#tresc" aria-label="Moje konto"><svg><use href="#i-user"/></svg></a>
+      <a class="icon-btn" href="#tresc" aria-label="Koszyk"><svg><use href="#i-bag"/></svg><span class="cart-count" id="cartCount" data-dyn>0</span></a>
+      <button class="icon-btn burger" id="burger" aria-label="Otwórz menu" aria-expanded="false" aria-controls="mnav"><svg><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+  <div class="search" id="search" hidden>
+    <div class="wrap">
+      <label class="sr" for="q">Szukaj w sklepie</label>
+      <input id="q" type="search" placeholder="Szukaj gatunku, rodzaju lub akcesorium, np. Brachypelma albo pęseta">
+      <div class="hints">Popularne: <button type="button">Tliltocatl albopilosus</button><button type="button">Caribena versicolor</button><button type="button">Heatpack</button><button type="button">Zestaw startowy</button></div>
+    </div>
+  </div>
+</header>
+
+<nav class="mnav" id="mnav" aria-label="Menu" hidden>
+  <div class="mnav-top">
+    <img src="assets/logo.jpg" alt="ArgiopeTerra" style="height:34px;mix-blend-mode:lighten">
+    <button class="icon-btn" id="mclose" aria-label="Zamknij menu"><svg><use href="#i-x"/></svg></button>
+  </div>
+  <a href="#polecane">Zwierzęta <span>→</span></a>
+  <a href="#kategorie">Akcesoria <span>→</span></a>
+  <a href="#pierwszy-pajak">Pierwszy pająk <span>→</span></a>
+  <a href="#polka">Książki i kalendarze <span>→</span></a>
+  <a href="#dostawa">Dostawa <span>→</span></a>
+  <a href="#black-week" class="is-hot">Black Week 2026 <span>→</span></a>
+  <div data-lang-list></div>
+</nav>
+
+<main id="tresc">
+  <!-- HERO -->
+  <section class="hero" style="padding-block:0">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">Egzotyczne bezkręgowce</span>
+        <h1>Twoja pasja czeka, aż&nbsp;dogoni ją <em>odwaga.</em></h1>
+        <p class="lead">Ptaszniki, pająki i pajęczaki z pewnego źródła. Każde zwierzę wysyłamy w termoopakowaniu z gwarancją żywej dostawy, a gatunki chronione z kompletem dokumentów.</p>
+        <div class="cta-row">
+          <a class="btn btn-gold" href="#polecane">Przeglądaj zwierzęta <svg><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-line" href="#quiz">Który pająk dla mnie?</a>
+        </div>
+        <div class="hero-note">
+          <span><svg><use href="#i-truck"/></svg>Darmowa dostawa od 300 zł</span>
+          <span><svg><use href="#i-chat"/></svg>Doradzamy z doświadczenia hodowcy</span>
+        </div>
+      </div>
+      <a class="specimen" href="produkt.html#birupes-simoroxigorum" aria-label="Birupes simoroxigorum, od 150 zł, zobacz kartę gatunku">
+        <div class="ph">
+          <span class="tag-float">Polecany okaz</span>
+          <img src="assets/p/birupes-simoroxigorum-1.jpg" alt="Birupes simoroxigorum, ptasznik o neonowo niebieskich nogach, na korze">
+        </div>
+        <figcaption>
+          <div><div class="nm">Birupes simoroxigorum</div><div class="meta">Ptasznik podziemny z Borneo · opisany w 2019 roku</div></div>
+          <span class="pr">150,00 zł →</span>
+        </figcaption>
+      </a>
+    </div>
+  </section>
+
+  <!-- GWARANCJE -->
+  <div class="trust">
+    <div class="wrap">
+      <ul>
+        <li><svg><use href="#i-shield"/></svg><div><b>Gwarancja żywej dostawy</b><span>Za bezpieczny przyjazd zwierzęcia odpowiadamy my.</span></div></li>
+        <li><svg><use href="#i-cal"/></svg><div><b>Wysyłka w „bezpieczne dni”</b><span>Pająki wysyłamy tylko w sprzyjającą pogodę.</span></div></li>
+        <li><svg><use href="#i-thermo"/></svg><div><b>Termoopakowanie i heatpack</b><span>Zimą przesyłkę dodatkowo ogrzewa heatpack.</span></div></li>
+        <li><svg><use href="#i-truck"/></svg><div><b>Darmowa dostawa od 300 zł</b><span>Żywe zwierzęta gratis od 500 zł. Wysyłamy też do UE.</span></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- KATEGORIE -->
+  <section id="kategorie">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">Sklep</span><h2>Czego szukasz?</h2></div>
+        <a class="link-more" href="#polecane">Wszystkie zwierzęta <svg><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="cats">
+        <a class="cat big" href="#polecane">
+          <img src="assets/p/grammostola-pulchra-1.jpg" alt="" loading="lazy">
+          <div class="cat-body"><div><h3>Ptaszniki</h3><div class="sci">Mygalomorphae</div><div class="count">Dziesiątki rodzajów, od <i>Acanthoscurria</i> po <i>Xenesthis</i></div></div><span class="arrow"><svg><use href="#i-arrow"/></svg></span></div>
+        </a>
+        <a class="cat" href="produkt.html#platythomisus-octomaculatus">
+          <img src="assets/p/platythomisus-octomaculatus-1.jpg" alt="" loading="lazy">
+          <div class="cat-body"><div><h3>Pająki właściwe</h3><div class="sci">Araneomorphae</div></div><span class="arrow"><svg><use href="#i-arrow"/></svg></span></div>
+        </a>
+        <a class="cat" href="#pierwszy-pajak">
+          <img src="assets/pierwszy-pajak-2.jpg" alt="" loading="lazy">
+          <div class="cat-body"><div><h3>Zestawy Pierwszy Pająk</h3><div class="count">Pająk, terrarium i instrukcja</div></div><span class="arrow"><svg><use href="#i-arrow"/></svg></span></div>
+        </a>
+        <a class="cat text" href="#kategorie">
+          <div><h3>Akcesoria</h3>
+            <ul><li>Pojemniki</li><li>Podłoża</li><li>Pęsety</li><li>Heatpacki</li><li>Spryskiwacze</li><li>Wystrój</li></ul></div>
+          <div class="cat-body"><span class="count">Wszystko do terrarium</span><span class="arrow"><svg><use href="#i-arrow"/></svg></span></div>
+        </a>
+        <a class="cat" href="#polka">
+          <img src="assets/bluza.jpg" alt="" loading="lazy">
+          <div class="cat-body"><div><h3>Odzież</h3><div class="count">Bluzy i koszulki ArgiopeTerra</div></div><span class="arrow"><svg><use href="#i-arrow"/></svg></span></div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- POLECANE -->
+  <section id="polecane" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">Polecane</span><h2>Teraz w sklepie</h2></div>
+        <div class="tabs" role="tablist" aria-label="Filtruj produkty">
+          <button class="tab" role="tab" aria-selected="true" data-f="all">Wszystko</button>
+          <button class="tab" role="tab" aria-selected="false" data-f="animal">Zwierzęta</button>
+          <button class="tab" role="tab" aria-selected="false" data-f="beginner">Na początek</button>
+          <button class="tab" role="tab" aria-selected="false" data-f="kit">Zestawy</button>
+          <button class="tab" role="tab" aria-selected="false" data-f="merch">Książki i odzież</button>
+        </div>
+      </div>
+      <div class="grid" id="grid" data-dyn></div>
+    </div>
+  </section>
+
+  <!-- PIERWSZY PAJĄK -->
+  <section class="first" id="pierwszy-pajak">
+    <div class="wrap first-grid">
+      <div>
+        <div class="flatlay" id="flatlay">
+          <img src="assets/pierwszy-pajak-2.jpg" alt="Zawartość zestawu Pierwszy Pająk rozłożona na ciemnym tle" loading="lazy">
+        </div>
+        <ol class="kit-list" id="kitList" data-dyn></ol>
+      </div>
+      <div>
+        <span class="eyebrow">Pierwszy pająk</span>
+        <h2 class="h2">Zacznij bez zgadywania.</h2>
+        <p class="lead">Zestaw łączy pająka, terrarium z wyposażeniem i instrukcję opieki krok po kroku. Wybierasz tylko, od kogo zaczynasz.</p>
+        <div class="kits" role="radiogroup" aria-label="Wybierz zestaw">
+          <label class="kit"><input type="radio" name="kit" id="kit1" value="Młody ptasznik" data-p="79,00 zł" checked><div><b>Młody ptasznik <span class="bw">Ptasznik za 1 zł</span></b><span>Najtańszy start, obserwujesz cały rozwój</span></div><div class="p">79,00 zł</div></label>
+          <label class="kit"><input type="radio" name="kit" id="kit2" value="Ptasznik (podrostek)" data-p="99,00 zł"><div><b>Ptasznik podrostek</b><span>Większy, pewniejszy okaz na pierwszy raz</span></div><div class="p">99,00 zł</div></label>
+          <label class="kit"><input type="radio" name="kit" id="kit3" value="Skakun / Eresus" data-p="69,00 zł"><div><b>Skakun albo Eresus</b><span>Mały, aktywny i ciekawski łowca</span></div><div class="p">69,00 zł</div></label>
+        </div>
+        <div class="cta-row">
+          <button class="btn btn-gold" id="kitAdd"><svg><use href="#i-bag"/></svg>Dodaj zestaw za <span id="kitPrice" data-dyn>79,00 zł</span></button>
+        </div>
+        <div class="docs"><svg><use href="#i-doc"/></svg><div>Gatunki objęte CITES (np. <i>Brachypelma</i>) wysyłamy z dokumentem hodowlanego pochodzenia od powiatowego lekarza weterynarii.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz">
+    <div class="wrap quiz">
+      <div class="quiz-intro">
+        <span class="eyebrow">Dobór gatunku</span>
+        <h2 class="h2">Który pająk będzie dla Ciebie?</h2>
+        <p>Trzy pytania. Podpowiemy gatunek, który pasuje do Twojego doświadczenia i oczekiwań.</p>
+        <ul>
+          <li><svg><use href="#i-check"/></svg>Spokojne, naziemne gatunki wybaczają początkowe błędy.</li>
+          <li><svg><use href="#i-check"/></svg>Ptaszniki to zwierzęta do obserwacji, nie do noszenia.</li>
+          <li><svg><use href="#i-check"/></svg>Samice wielu gatunków żyją ponad 20 lat.</li>
+        </ul>
+      </div>
+      <div class="quiz-box" id="quizBox" aria-live="polite" data-dyn></div>
+    </div>
+  </section>
+
+  <!-- BLACK WEEK -->
+  <section id="black-week" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">Black Week 2026</span><h2>Tylko w tym tygodniu</h2></div>
+      </div>
+      <div class="bw-grid">
+        <article class="bw-card">
+          <div class="txt">
+            <span class="kick">Do zestawu Pierwszy Pająk</span>
+            <div class="big">1 zł</div>
+            <h3 style="font-size:25px">za młodego ptasznika</h3>
+            <p>Kupujesz zestaw startowy, pająka dostajesz prawie w prezencie. Wersja z samcem skakuna kosztuje 89 zł.</p>
+            <button class="btn btn-gold" data-add="Zestaw Pierwszy Pająk + młody ptasznik za 1 zł">Do koszyka za 79 zł</button>
+          </div>
+          <img src="assets/pierwszy-pajak.jpg" alt="" loading="lazy">
+        </article>
+        <article class="bw-card">
+          <div class="txt">
+            <span class="kick">Mystery Box</span>
+            <h3>Black Week Box</h3>
+            <p>Niespodzianka w pudełku, nawet 50% taniej niż przy zakupie osobno. Zawartość odkrywasz po rozpakowaniu.</p>
+            <button class="btn btn-gold" data-add="Mystery Box: Black Week Box">Do koszyka za 100 zł</button>
+          </div>
+          <img class="on-gold" src="assets/black-week-box.jpg" alt="" loading="lazy">
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PÓŁKA -->
+  <section id="polka" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">Na półkę i na ścianę</span><h2>Książki i kalendarze</h2></div>
+      </div>
+      <div class="shelf">
+        <div class="book"><img src="assets/ksiazka.jpg" alt="Okładka książki Pająki nie są takie straszne" loading="lazy"><div><b>„Pająki nie są takie straszne!”</b><span>Wojciech Kubiak (Venomous Art)</span><div class="price">79,00 zł</div></div></div>
+        <div class="book"><img src="assets/kalendarz-pajaki.jpg" alt="Kalendarz 2027 Pająki" loading="lazy"><div><b>Kalendarz 2027: Pająki</b><span>Fotografia makro, przedsprzedaż</span><div class="price">47,00 zł <s>59,00 zł</s></div></div></div>
+        <div class="book"><img src="assets/kalendarz-ptaszniki.jpg" alt="Kalendarz 2027 Ptaszniki" loading="lazy"><div><b>Kalendarz 2027: Ptaszniki</b><span>Fotografia makro, przedsprzedaż</span><div class="price">47,00 zł <s>59,00 zł</s></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOSTAWA -->
+  <section class="ship-sec" id="dostawa">
+    <div class="wrap ship-grid">
+      <div>
+        <span class="eyebrow">Dostawa żywych zwierząt</span>
+        <h2 class="h2">Jak wysyłamy pająki</h2>
+        <ol class="steps">
+          <li><div><b>Zamawiasz i płacisz</b><span>Szybkie płatności online, przelew tradycyjny albo płatność przy odbiorze osobistym.</span></div></li>
+          <li><div><b>Sprawdzamy pogodę</b><span>Pająki wysyłamy wyłącznie w sprzyjających warunkach. Śledzimy prognozy i w razie potrzeby przesuwamy termin wysyłki.</span></div></li>
+          <li><div><b>Pakujemy w termoopakowanie</b><span>Zimą dokładamy heatpack, który ogrzewa przesyłkę w drodze.</span></div></li>
+          <li><div><b>Pocztex dowozi paczkę</b><span>To jedyny przewoźnik w Polsce, który przewozi żywe zwierzęta. Przesyłkę obejmuje gwarancja żywej dostawy.</span></div></li>
+        </ol>
+      </div>
+      <div class="rates">
+        <h3>Koszty dostawy w Polsce</h3>
+        <div class="tbl">
+          <table>
+            <tr class="hl"><th>Kurier Pocztex, transport żywych zwierząt</th><td class="cost">35 zł</td><td>od 300 zł: 10 zł<br>od 500 zł: gratis</td></tr>
+            <tr><th>Odbiór w punkcie Pocztex</th><td class="cost">15 zł</td><td>gratis od 300 zł</td></tr>
+            <tr><th>Kurier InPost</th><td class="cost">25 zł</td><td>gratis od 300 zł</td></tr>
+            <tr><th>Kurier Pocztex</th><td class="cost">25 zł</td><td>gratis od 300 zł</td></tr>
+          </table>
+        </div>
+        <p>Do krajów UE żywe zwierzęta wysyłamy kurierem ekspresowym z gwarancją żywej dostawy (UPS Express lub FedEx Priority). Koszt zobaczysz w koszyku po wybraniu kraju.</p>
+        <p>Zamówienia z karaczanami wysyłamy wyłącznie w usłudze transportu żywych zwierząt.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- POMOC -->
+  <div class="help" id="pomoc">
+    <div class="wrap">
+      <div>
+        <h2>Masz pytanie przed wyborem?</h2>
+        <p>Napisz do nas. Doradzamy z doświadczenia hodowcy, nie z katalogu.</p>
+      </div>
+      <a class="btn btn-gold" href="https://argiopeterra.pl/pl/contact" target="_blank" rel="noopener"><svg><use href="#i-chat"/></svg>Napisz do nas</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="brand">
+        <img src="assets/logo.jpg" alt="ArgiopeTerra">
+        <p>Egzotyczne bezkręgowce z gwarancją żywej dostawy. Ptaszniki, pająki, pajęczaki i wszystko, czego potrzebują.</p>
+      </div>
+      <div><h4>Pomoc</h4><ul><li><a href="#pomoc">Zwroty i reklamacje</a></li><li><a href="#pomoc">Pytania i odpowiedzi</a></li><li><a href="#pomoc">Jak kupować?</a></li><li><a href="#pomoc">Regulamin</a></li></ul></div>
+      <div><h4>Dostawa</h4><ul><li><a href="#dostawa">Płatność i dostawa</a></li><li><a href="#dostawa">Wysyłka zwierząt</a></li><li><a href="#dostawa">Shipping (EN)</a></li></ul></div>
+      <div><h4>Moje konto</h4><ul><li><a href="#tresc">Twoje zamówienia</a></li><li><a href="#tresc">Ustawienia konta</a></li><li><a href="#tresc">Przechowalnia</a></li></ul></div>
+      <div><h4>O nas</h4><ul><li><a href="#pomoc">Kontakt</a></li><li><a href="#black-week">Promocje</a></li><li><a href="#polecane">Nowości</a></li></ul></div>
+    </div>
+    <div class="foot-bot">
+      <span>Projekt koncepcyjny. Nazwa, logo, zdjęcia, ceny i opisy pochodzą ze sklepu argiopeterra.pl (stan na 28.11.2026).</span>
+      <div data-lang-list></div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"><svg><use href="#i-check"/></svg><span id="toastText" data-dyn></span></div>
+
+<script>
+/* Tłumaczenia stron koncepcyjnych (ArgiopeTerra, Venomous Art).
+   - Tekst z HTML tłumaczy się sam: kluczem w słowniku i18n/<kod>.json jest polski oryginał.
+   - Tekst budowany w JavaScripcie strona przepuszcza przez I18N.t('polski tekst')
+     i przerysowuje po zmianie języka (I18N.on). Takie miejsca mają atrybut data-dyn.
+   - Kwoty „N zł” zostają w tłumaczeniach po polsku; format PLN dla danego języka nadaje I18N.m().
+   - Język: #kod w adresie, potem wybór z tej wizyty, potem polski. Ustala go już skrypt w <head>. */
+(function(){
+  'use strict';
+  const LANGS = [
+    ['pl', 'Polski', 'pl-PL'], ['en', 'English', 'en-GB'], ['de', 'Deutsch', 'de-DE'], ['cs', 'Čeština', 'cs-CZ'],
+    ['uk', 'Українська', 'uk-UA'], ['es', 'Español', 'es-ES'], ['fr', 'Français', 'fr-FR'], ['it', 'Italiano', 'it-IT'],
+  ];
+  const CODES = LANGS.map(l => l[0]);
+  const NAME = Object.fromEntries(LANGS.map(l => [l[0], l[1]]));
+  const LOCALE = Object.fromEntries(LANGS.map(l => [l[0], l[2]]));
+  const LABEL = {pl:'Język', en:'Language', de:'Sprache', cs:'Jazyk', uk:'Мова', es:'Idioma', fr:'Langue', it:'Lingua'};
+
+  let lang = 'pl', dict = {}, rec = null, recCtx = '';
+  const cache = {}, subs = [], units = [];
+  const norm = s => String(s).replace(/[ \t\n\r\f]+/g, ' ').trim();
+  const letters = s => /\p{L}/u.test(s);
+
+  /* ---------- wybór języka na czas wizyty (strona główna ↔ karta produktu) ---------- */
+  const store = {
+    get(){
+      let v = null;
+      try { v = sessionStorage.getItem('lang'); }
+      catch(e){ if(/^i18n:/.test(window.name)) v = window.name.slice(5); }
+      return CODES.includes(v) ? v : null;
+    },
+    set(v){
+      try { sessionStorage.setItem('lang', v); }
+      catch(e){ if(!window.name || /^i18n:/.test(window.name)) window.name = 'i18n:' + v; }
+    },
+  };
+
+  /* ---------- kwoty, liczby, atrybuty ---------- */
+  const MONEY = /(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:,(\d{1,2}))?[ \u00a0]?zł(?![a-ząćęłńóśźż])/gi;
+  function money(n, digits){
+    if(digits == null) digits = Number.isInteger(n) ? 0 : 2;
+    return new Intl.NumberFormat(LOCALE[lang], {style:'currency', currency:'PLN', minimumFractionDigits:digits, maximumFractionDigits:digits}).format(n);
+  }
+  const m = s => (lang === 'pl' || s == null) ? s
+    : String(s).replace(MONEY, (all, int, dec) => money(+int.replace(/\D/g, '') + (dec ? +('0.' + dec) : 0), dec ? 2 : 0));
+  const num = s => (lang === 'en' && s != null) ? String(s).replace(/(\d),(\d)/g, '$1.$2') : s;
+  const strip = s => String(s).replace(/<[^>]+>/g, '');
+  const attr = s => strip(s).replace(/&(?!(?:[a-z]+|#\d+);)/gi, '&amp;').replace(/"/g, '&quot;');
+
+  /* ---------- tekst z JavaScriptu ---------- */
+  function t(s, vars){
+    if(s == null || s === '') return s;
+    const key = norm(s);
+    if(rec && !rec.has(key)) rec.set(key, recCtx);
+    let out = lang === 'pl' ? s : (dict[key] != null ? dict[key] : s);
+    if(vars) out = out.replace(/\{(\w+)\}/g, (all, k) => vars[k] != null ? vars[k] : all);
+    return m(out);
+  }
+
+  /* ---------- tekst z HTML ---------- */
+  const INLINE = new Set(['B','STRONG','I','EM','BR','SMALL','S','U','MARK','SUP','SUB','SPAN','A','ABBR','TIME','Q','CITE','WBR','DEL','INS']);
+  const LEAF = new Set(['INPUT','TEXTAREA','SELECT','OUTPUT','VIDEO','AUDIO','CANVAS','IFRAME','NOSCRIPT','TEMPLATE','IMG']);
+  const ATTRS = ['alt', 'title', 'aria-label', 'placeholder'];
+  const skip = el => el.hasAttribute('data-dyn') || el.getAttribute('translate') === 'no';
+
+  /* Element z samym tekstem i znacznikami formatowania (b, i, a, span…) tłumaczy się w całości, żeby tłumacz widział
+     pełne zdanie. W pozostałych tłumaczy się pojedyncze węzły tekstowe, a ikony i przyciski zostają nietknięte. */
+  function collect(el){
+    const tag = el.tagName.toUpperCase();
+    if(tag === 'SCRIPT' || tag === 'STYLE' || tag === 'SVG' || skip(el)) return;
+    for(const a of ATTRS){
+      const v = el.getAttribute(a);
+      if(v && letters(v)) units.push({type:'attr', el, attr:a, orig:v, pl:norm(v)});
+    }
+    if(LEAF.has(tag)) return;
+    const kids = [...el.childNodes];
+    const direct = kids.some(n => n.nodeType === 3 && /\S/.test(n.nodeValue));
+    if(direct && [...el.querySelectorAll('*')].every(d => INLINE.has(d.tagName.toUpperCase()) && !d.id && !skip(d))){
+      if(letters(el.textContent)) units.push({type:'html', el, orig:el.innerHTML, pl:norm(el.innerHTML)});
+      return;
+    }
+    for(const n of kids){
+      if(n.nodeType === 1) collect(n);
+      else if(n.nodeType === 3 && letters(n.nodeValue)){
+        const v = n.nodeValue;
+        units.push({type:'text', node:n, orig:v, pl:norm(v), lead:/^[ \t\n\r\f]/.test(v) ? ' ' : '', trail:/[ \t\n\r\f]$/.test(v) ? ' ' : ''});
+      }
+    }
+  }
+  function translated(u){
+    if(lang === 'pl') return u.orig;
+    const hit = dict[u.pl];
+    return u.type === 'text' ? u.lead + m(hit != null ? hit : u.pl) + u.trail : m(hit != null ? hit : u.orig);
+  }
+  function apply(){
+    for(const u of units){
+      const v = translated(u);
+      if(u.type === 'attr') u.el.setAttribute(u.attr, v);
+      else if(u.type === 'html') u.el.innerHTML = v;
+      else u.node.nodeValue = v;
+    }
+    document.title = t(TITLE);
+  }
+
+  /* ---------- przełączniki ---------- */
+  const GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5Z"/></svg>';
+  const CARET = '<svg class="lsw-caret" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  function mount(){
+    document.querySelectorAll('[data-lang-switch]').forEach(box => {
+      box.setAttribute('data-dyn', '');
+      box.classList.add('lsw');
+      box.innerHTML = `<button type="button" class="lsw-btn" aria-haspopup="true" aria-expanded="false">${GLOBE}<span class="lsw-code"></span>${CARET}</button>`
+        + `<div class="lsw-menu" hidden>${LANGS.map(([c, n]) => `<button type="button" class="lsw-item" data-lang="${c}" lang="${c}" aria-pressed="false"><span class="lsw-c">${c.toUpperCase()}</span><span>${n}</span></button>`).join('')}</div>`;
+      const btn = box.querySelector('.lsw-btn'), menu = box.querySelector('.lsw-menu'), items = [...menu.querySelectorAll('button')];
+      const open = on => { menu.hidden = !on; btn.setAttribute('aria-expanded', String(on)); };
+      btn.addEventListener('click', () => { open(menu.hidden); if(!menu.hidden) (items.find(b => b.dataset.lang === lang) || items[0]).focus(); });
+      menu.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if(!b) return; open(false); btn.focus(); set(b.dataset.lang); });
+      document.addEventListener('click', e => { if(!box.contains(e.target)) open(false); });
+      box.addEventListener('focusout', e => { if(!box.contains(e.relatedTarget)) open(false); });
+      box.addEventListener('keydown', e => {
+        if(menu.hidden) return;
+        if(e.key === 'Escape'){ open(false); btn.focus(); return; }
+        if(e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        const n = items.length, i = items.indexOf(document.activeElement), down = e.key === 'ArrowDown';
+        items[i < 0 ? (down ? 0 : n - 1) : (i + (down ? 1 : n - 1)) % n].focus();
+        e.preventDefault();
+      });
+    });
+    document.querySelectorAll('[data-lang-list]').forEach(box => {
+      box.setAttribute('data-dyn', '');
+      box.setAttribute('role', 'group');
+      box.classList.add('lsw-list');
+      box.innerHTML = LANGS.map(([c, n]) => `<button type="button" data-lang="${c}" lang="${c}" aria-pressed="false">${n}</button>`).join('');
+      box.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if(b) set(b.dataset.lang); });
+    });
+  }
+  function sync(){
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    document.querySelectorAll('.lsw-code').forEach(s => s.textContent = lang.toUpperCase());
+    document.querySelectorAll('.lsw-btn').forEach(b => b.setAttribute('aria-label', `${LABEL[lang]}: ${NAME[lang]}`));
+    document.querySelectorAll('.lsw-list').forEach(b => b.setAttribute('aria-label', LABEL[lang]));
+  }
+
+  /* ---------- dopasowanie do długości tekstu ----------
+     Element z data-fit="N" dostaje kolejno klasy fit-1 … fit-N, dopóki jego treść się nie zmieści
+     (np. nagłówek: najpierw krótszy status i ciaśniejsze menu, potem menu pod przyciskiem). */
+  function fit(){
+    document.querySelectorAll('[data-fit]').forEach(box => {
+      const steps = +box.dataset.fit || 1;
+      for(let i = 1; i <= steps; i++) box.classList.remove('fit-' + i);
+      for(let i = 1; i <= steps && box.scrollWidth > box.clientWidth + 1; i++) box.classList.add('fit-' + i);
+    });
+  }
+  let fitting = 0;
+  window.addEventListener('resize', () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(fit); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+  /* ---------- zmiana języka ---------- */
+  async function load(code){
+    if(code === 'pl' || cache[code]) return true;
+    try {
+      const r = await fetch(`i18n/${code}.json`);
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      cache[code] = await r.json();
+      return true;
+    } catch(e){ console.warn('i18n: nie udało się wczytać słownika', code, e); return false; }
+  }
+  let ticket = 0;
+  async function set(code, initial){
+    if(!CODES.includes(code)) code = 'pl';
+    const mine = ++ticket;
+    const ok = await load(code);
+    if(mine !== ticket) return;
+    if(!ok) code = 'pl';
+    const changed = code !== lang;
+    lang = code; dict = code === 'pl' ? {} : cache[code];
+    document.documentElement.lang = code;
+    store.set(code);
+    if(changed){
+      apply();
+      for(const fn of subs){ try { fn(code); } catch(e){ console.error(e); } }
+    }
+    sync();
+    fit();
+    document.documentElement.classList.remove('i18n-wait');
+    /* na stronie głównej adres niesie język (#en), więc skopiowany link otworzy tę samą wersję */
+    const h = location.hash.slice(1);
+    if(!initial && HASH && (h === '' || CODES.includes(h)) && h !== code){ try { history.replaceState(null, '', '#' + code); } catch(e){} }
+  }
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1).toLowerCase(); if(CODES.includes(h) && h !== lang) set(h); });
+
+  /* ---------- start ---------- */
+  const TITLE = document.title;
+  const HASH = !!document.querySelector('meta[name="i18n-hash"]');
+  collect(document.body);
+  mount();
+  const ctxOf = u => {
+    const el = u.type === 'text' ? u.node.parentElement : u.el;
+    const box = el.closest('[id]'), land = el.closest('header, footer, nav');
+    return `${box ? '#' + box.id : land ? land.tagName.toLowerCase() : ''} <${el.tagName.toLowerCase()}${u.type === 'attr' ? ' ' + u.attr : ''}>`.trim();
+  };
+  window.I18N = {
+    t, m, money, num, attr, strip,
+    on: fn => { subs.push(fn); },
+    fit,
+    set: code => set(code),
+    get lang(){ return lang; },
+    langs: LANGS,
+    /* do wyciągania tekstów do tłumaczenia */
+    _units: () => units.map(u => ({pl:u.pl, ctx:ctxOf(u)})),
+    _record: ctx => { rec = rec || new Map(); recCtx = ctx || ''; },
+    _recorded: () => rec ? [...rec].map(([pl, ctx]) => ({pl, ctx})) : [],
+  };
+  set(window.__lang || store.get() || 'pl', true);
+})();
+</script>
+<script>
+  const {t, m, money, attr, strip} = I18N;
+
+  /* ---------- produkty (ceny i dostępność z argiopeterra.pl, 28.11.2026) ---------- */
+  const products = [
+    {img:'assets/p/platythomisus-octomaculatus-1.jpg', kind:'Pająk · ukośnik', name:'Pająk Pikachu', lat:'Platythomisus octomaculatus', price:250, level:'mid', tags:['animal'], url:'produkt.html#platythomisus-octomaculatus'},
+    {img:'assets/p/tliltocatl-albopilosus-1.jpg', kind:'Ptasznik · naziemny · CITES', name:'Ptasznik kędzierzawy', lat:'Tliltocatl albopilosus „Nicaragua”', price:20, from:true, level:'easy', tags:['animal','beginner'], url:'produkt.html#tliltocatl-albopilosus'},
+    {img:'assets/p/brachypelma-hamorii-1.jpg', kind:'Ptasznik · naziemny · CITES', name:'Ptasznik czerwonokolanowy', lat:'Brachypelma hamorii', price:30, from:true, level:'easy', tags:['animal','beginner'], url:'produkt.html#brachypelma-hamorii'},
+    {img:'assets/p/caribena-versicolor-1.jpg', kind:'Ptasznik · nadrzewny', name:'Ptasznik wielobarwny', lat:'Caribena versicolor', price:80, from:true, level:'mid', tags:['animal'], url:'produkt.html#caribena-versicolor'},
+    {img:'assets/p/grammostola-pulchra-1.jpg', kind:'Ptasznik · naziemny', name:'Ptasznik węglany', lat:'Grammostola pulchra', price:150, from:true, level:'easy', tags:['animal','beginner'], url:'produkt.html#grammostola-pulchra'},
+    {img:'assets/p/phormictopus-dominican-purple-1.jpg', kind:'Ptasznik · naziemny', name:'Phormictopus sp.', plain:'„Dominican Purple”', latin:true, price:150, from:true, level:'mid', tags:['animal'], url:'produkt.html#phormictopus-dominican-purple'},
+    {img:'assets/p/birupes-simoroxigorum-1.jpg', kind:'Ptasznik · podziemny', name:'Birupes simoroxigorum', plain:'z Borneo', latin:true, price:150, level:'pro', tags:['animal'], url:'produkt.html#birupes-simoroxigorum'},
+    {img:'assets/p/typhochlaena-seladonia-1.jpg', kind:'Ptasznik · nadrzewny', name:'Typhochlaena seladonia', plain:'z Brazylii', latin:true, price:350, level:'pro', tags:['animal'], url:'produkt.html#typhochlaena-seladonia', out:true},
+    {img:'assets/pierwszy-pajak-2.jpg', kind:'Zestaw startowy', name:'Pierwszy Pająk: młody ptasznik', plain:'pająk, terrarium i instrukcja', price:79, tags:['kit','beginner'], badges:[['Ptasznik za 1 zł','gold']], url:'#pierwszy-pajak'},
+    {img:'assets/black-week-box.jpg', kind:'Mystery Box', name:'Black Week Box', plain:'nawet 50% taniej', price:100, tags:['kit'], badges:[['Black Week','gold']], url:'#black-week'},
+    {img:'assets/ksiazka.jpg', kind:'Książka', name:'„Pająki nie są takie straszne!”', plain:'Wojciech Kubiak', price:79, tags:['merch'], url:'#polka'},
+    {img:'assets/bluza.jpg', kind:'Odzież', name:'Bluza ArgiopeTerra z kapturem', plain:'„Twoja pasja czeka, aż dogoni ją odwaga”', price:249, tags:['merch'], badges:[['Nowość','']], url:'#polka'},
+  ];
+  const levels = {easy:['','Dla początkujących'], mid:['low','Średnio zaawansowany'], pro:['last','Dla zaawansowanych']};
+  /* nazwy łacińskie i marki zostają bez tłumaczenia */
+  const keep = new Set(['Phormictopus sp.', 'Birupes simoroxigorum', 'Typhochlaena seladonia', 'Black Week Box', 'Black Week', 'Mystery Box', 'Wojciech Kubiak', '„Dominican Purple”']);
+  const tk = s => keep.has(s) ? s : t(s);
+
+  const grid = document.getElementById('grid');
+  let filter = 'all';
+  function render(f){
+    filter = f;
+    grid.innerHTML = products.filter(p => f === 'all' || p.tags.includes(f)).map(p => {
+      const name = tk(p.name);
+      return `
+      <article class="card ${p.out ? 'is-out' : ''}">
+        <div class="card-img">
+          <a href="${p.url}" tabindex="-1" aria-hidden="true"><img src="${p.img}" alt="" loading="lazy"></a>
+          ${p.out || p.badges ? `<div class="badges">${p.out ? `<span class="badge dark">${t('Chwilowo brak')}</span>` : ''}${(p.badges || []).map(b => `<span class="badge ${b[1]}">${tk(b[0])}</span>`).join('')}</div>` : ''}
+          <button class="fav" aria-pressed="false" aria-label="${attr(t('Dodaj do przechowalni: {name}', {name}))}"><svg><use href="#i-heart"/></svg></button>
+        </div>
+        <div class="card-body">
+          <span class="kind">${tk(p.kind)}</span>
+          <h3><a href="${p.url}">${name}</a></h3>
+          ${p.lat ? `<span class="lat">${p.lat}</span>` : `<span class="plain">${tk(p.plain)}</span>`}
+          ${p.level ? `<span class="level"><span class="dot ${levels[p.level][0]}"></span>${t(levels[p.level][1])}</span>` : ''}
+          <div class="card-foot">
+            <div class="price"><small>${p.from ? t('od') : '&nbsp;'}</small>${money(p.price, 2)}</div>
+            ${p.out
+              ? `<button class="add notify" data-notify="${attr(p.name)}"><svg><use href="#i-bell"/></svg>${t('Powiadom mnie')}</button>`
+              : `<button class="add" data-add="${attr(p.name)}"><svg><use href="#i-bag"/></svg>${t('Do koszyka')}</button>`}
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+  }
+  render('all');
+  document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', String(x === tab)));
+    render(tab.dataset.f);
+  }));
+
+  /* ---------- koszyk i komunikaty ---------- */
+  let cart = 0, tt;
+  const cc = document.getElementById('cartCount'), toastEl = document.getElementById('toast');
+  function toast(msg){
+    document.getElementById('toastText').textContent = strip(msg);
+    toastEl.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('on'), 2600);
+  }
+  function addToCart(name, btn){
+    cart++; cc.textContent = cart; cc.classList.add('on');
+    toast(t('Dodano do koszyka: {name}', {name}));
+    if(btn && btn.classList.contains('add')){ const h = btn.innerHTML; btn.classList.add('done'); btn.innerHTML = `<svg><use href="#i-check"/></svg>${t('Dodano')}`; setTimeout(() => { btn.classList.remove('done'); btn.innerHTML = h; }, 1600); }
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-add]'); if(a){ addToCart(tk(a.dataset.add), a); return; }
+    const n = e.target.closest('[data-notify]'); if(n){ toast(t('Damy znać, gdy wróci: {name}', {name: tk(n.dataset.notify)})); return; }
+    const f = e.target.closest('.fav'); if(f){ f.setAttribute('aria-pressed', String(f.getAttribute('aria-pressed') !== 'true')); }
+  });
+
+  /* ---------- wybór zestawu ---------- */
+  const kitPrice = document.getElementById('kitPrice');
+  const kitShow = () => { kitPrice.textContent = m(document.querySelector('input[name=kit]:checked').dataset.p); };
+  document.querySelectorAll('input[name=kit]').forEach(r => r.addEventListener('change', kitShow));
+  document.getElementById('kitAdd').addEventListener('click', () => { const r = document.querySelector('input[name=kit]:checked'); addToCart(t('Zestaw Pierwszy Pająk: {name}', {name: t(r.value)})); });
+
+  /* ---------- zawartość zestawu na zdjęciu ---------- */
+  const kitItems = [['Ptasznik',42,47],['Pojemnik z wentylacją',16,72],['Podłoże kokosowe',17,26],['Kora korkowa',49,20],['Pęseta',68,72],['Pipeta do pojenia',57,70],['Roślinka dekoracyjna',42,78],['Owady karmowe',66,14],['Instrukcja hodowli',86,48]];
+  const fl = document.getElementById('flatlay'), kl = document.getElementById('kitList');
+  const tip = Object.assign(document.createElement('div'), {className:'hot-tip'}); tip.dataset.dyn = ''; fl.appendChild(tip);
+  function buildKit(){
+    fl.querySelectorAll('.hot').forEach(b => b.remove()); kl.innerHTML = '';
+    kitItems.forEach(([pl, x, y], i) => {
+      const label = t(pl);
+      const b = document.createElement('button');
+      b.className = 'hot'; b.dataset.dyn = ''; b.textContent = i + 1; b.style.left = x + '%'; b.style.top = y + '%'; b.setAttribute('aria-label', label);
+      const li = document.createElement('li'); li.textContent = label;
+      const on = () => { tip.textContent = label; tip.style.left = x + '%'; tip.style.top = y + '%'; tip.classList.add('on'); b.classList.add('on'); li.classList.add('on'); };
+      const off = () => { tip.classList.remove('on'); b.classList.remove('on'); li.classList.remove('on'); };
+      b.addEventListener('mouseenter', on); b.addEventListener('mouseleave', off); b.addEventListener('focus', on); b.addEventListener('blur', off);
+      li.addEventListener('mouseenter', on); li.addEventListener('mouseleave', off);
+      fl.appendChild(b); kl.appendChild(li);
+    });
+  }
+  buildKit();
+
+  /* ---------- quiz ---------- */
+  const qs = [
+    {t:'Masz już doświadczenie z pająkami?', o:[['new','To będzie mój pierwszy','Zaczynam od zera','i-sprout'],['mid','Mam jednego lub dwa','Znam podstawy opieki','i-leaf'],['pro','Hoduję od lat','Szukam czegoś wyjątkowego','i-star']]},
+    {t:'Gdzie ma mieszkać Twój pająk?', o:[['ground','Na ziemi','Spokojny, widoczny, łatwy w obsłudze','i-ground'],['tree','W koronach drzew','Gatunek nadrzewny, wyższe terrarium','i-tree'],['jump','Mały, aktywny łowca','Skakun, ciekawski i widowiskowy','i-eye']]},
+    {t:'Co jest dla Ciebie ważniejsze?', o:[['color','Kolory','Chcę, żeby zachwycał wyglądem','i-star'],['calm','Spokój i długowieczność','Chcę obserwować go latami','i-leaf']]}
+  ];
+  const recs = {
+    hamorii:{url:'produkt.html#brachypelma-hamorii', img:'assets/p/brachypelma-hamorii-1.jpg', name:'Ptasznik czerwonokolanowy', lat:'Brachypelma hamorii', price:30, from:true, why:'Ikona terrarystyki: kontrastowe, czerwono-czarne ubarwienie, spokojny naziemny tryb życia i długowieczność. Każdy okaz z kompletem dokumentów CITES.'},
+    albo:{url:'produkt.html#tliltocatl-albopilosus', img:'assets/p/tliltocatl-albopilosus-1.jpg', name:'Ptasznik kędzierzawy', lat:'Tliltocatl albopilosus', price:20, from:true, why:'Klasyk pierwszego wyboru: łagodne usposobienie, duża odporność na błędy i charakterystyczne, faliste włoski.'},
+    pulchra:{url:'produkt.html#grammostola-pulchra', img:'assets/p/grammostola-pulchra-1.jpg', name:'Ptasznik węglany', lat:'Grammostola pulchra', price:150, from:true, why:'Jeden z najspokojniejszych ptaszników w hobby, odporny i nieśpieszny. Idealny, jeśli chcesz go długo i bezstresowo obserwować.'},
+    versi:{url:'produkt.html#caribena-versicolor', img:'assets/p/caribena-versicolor-1.jpg', name:'Ptasznik wielobarwny', lat:'Caribena versicolor', price:80, from:true, why:'Propozycja dla marzących o gatunku nadrzewnym: spokojna i efektowna. Wymaga nieco wprawy przy otwieraniu terrarium.'},
+    sela:{url:'produkt.html#typhochlaena-seladonia', img:'assets/p/typhochlaena-seladonia-1.jpg', name:'Typhochlaena seladonia', lat:'Typhochlaena seladonia', price:350, out:true, why:'Malutki, nadrzewny klejnot z brazylijskiego lasu atlantyckiego. Gatunek dla doświadczonych hodowców. Teraz chwilowo niedostępny, możesz zapisać się na powiadomienie.'},
+    phorm:{url:'produkt.html#phormictopus-dominican-purple', img:'assets/p/phormictopus-dominican-purple-1.jpg', name:'Phormictopus sp. „Dominican Purple”', lat:'Phormictopus sp.', price:150, from:true, why:'Duży, szybki ptasznik naziemny o fioletowo-purpurowym połysku. Dla kogoś, kto zna już podstawy i szuka efektu „wow”.'},
+    jumpkit:{url:'#pierwszy-pajak', img:'assets/pierwszy-pajak.jpg', name:'Zestaw Pierwszy Pająk: skakun lub Eresus', plain:'pająk, terrarium i instrukcja', price:69, why:'Skakuny są małe, aktywne i ciekawskie. W zestawie dostajesz pająka i wszystko, czego potrzebuje na start.'},
+    pika:{url:'produkt.html#platythomisus-octomaculatus', img:'assets/p/platythomisus-octomaculatus-1.jpg', name:'Pająk Pikachu', lat:'Platythomisus octomaculatus', price:250, why:'Jaskrawożółty ukośnik z ośmioma czarnymi plamami. Cierpliwy łowca z zasadzki, pająk do obserwacji dla kogoś, kto ma już skakuny i ptaszniki.'}
+  };
+  keep.add('Typhochlaena seladonia').add('Phormictopus sp. „Dominican Purple”');
+  function pick([exp, hab, pref]){
+    if(hab === 'jump') return exp === 'pro' ? 'pika' : 'jumpkit';
+    if(hab === 'tree') return exp === 'pro' ? 'sela' : 'versi';
+    if(exp === 'new') return pref === 'color' ? 'hamorii' : 'albo';
+    if(exp === 'mid') return pref === 'color' ? 'hamorii' : 'pulchra';
+    return pref === 'color' ? 'phorm' : 'pulchra';
+  }
+  const qb = document.getElementById('quizBox'); let answers = [];
+  function step(){
+    const i = answers.length;
+    if(i < qs.length){
+      const q = qs[i];
+      qb.innerHTML = `<div class="q-progress">${qs.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
+        <span class="q-step">${t('Pytanie {n} z {total}', {n: i + 1, total: qs.length})}</span><h3 class="q-title">${t(q.t)}</h3>
+        <div class="q-opts">${q.o.map(o => `<button class="q-opt" data-v="${o[0]}"><span class="ico"><svg><use href="#${o[3]}"/></svg></span><span>${t(o[1])}<small>${t(o[2])}</small></span></button>`).join('')}</div>
+        ${i ? `<button class="q-back" data-back>← ${t('Wróć')}</button>` : ''}`;
+    } else {
+      const r = recs[pick(answers)], name = tk(r.name);
+      const price = r.from ? t('od {price}', {price: money(r.price, 2)}) : money(r.price, 2);
+      const cta = r.out
+        ? `<button class="btn btn-line" data-notify="${attr(r.name)}"><svg><use href="#i-bell"/></svg>${t('Powiadom, gdy wróci')}</button>`
+        : `<button class="btn btn-gold" data-add="${attr(r.name)}">${t('Do koszyka, {price}', {price})}</button>`;
+      qb.innerHTML = `<div class="q-progress">${qs.map(() => '<i class="on"></i>').join('')}</div>
+        <span class="q-step">${t('Nasza propozycja')}</span>
+        <div class="q-result">
+          <img src="${r.img}" alt="${attr(name)}">
+          <div><h3>${name}</h3><span class="lat">${r.lat || t(r.plain)}</span>
+          <p>${t(r.why)}</p>
+          <div class="cta-row">${cta}<a class="btn btn-line" href="${r.url}">${t('Zobacz szczegóły')}</a></div></div>
+        </div>
+        <button class="q-back" data-restart>↺ ${t('Zacznij od nowa')}</button>`;
+    }
+  }
+  qb.addEventListener('click', e => {
+    const o = e.target.closest('.q-opt'); if(o){ answers.push(o.dataset.v); step(); return; }
+    if(e.target.closest('[data-back]')){ answers.pop(); step(); return; }
+    if(e.target.closest('[data-restart]')){ answers = []; step(); }
+  });
+  step();
+
+  /* ---------- zmiana języka: przerysowanie części budowanych w skrypcie ---------- */
+  I18N.on(() => { render(filter); kitShow(); buildKit(); step(); });
+
+  /* ---------- nagłówek: wyszukiwarka, rozwijane menu, menu mobilne ---------- */
+  const sb = document.getElementById('searchBtn'), sd = document.getElementById('search');
+  sb.addEventListener('click', () => { sd.hidden = !sd.hidden; sb.setAttribute('aria-expanded', String(!sd.hidden)); if(!sd.hidden) document.getElementById('q').focus(); });
+  document.querySelectorAll('.hints button').forEach(b => b.addEventListener('click', () => document.getElementById('q').value = b.textContent));
+  document.querySelectorAll('.nav li').forEach(li => {
+    const btn = li.querySelector('button.nav-link'); if(!btn) return;
+    li.addEventListener('mouseenter', () => btn.setAttribute('aria-expanded', 'true'));
+    li.addEventListener('mouseleave', () => btn.setAttribute('aria-expanded', 'false'));
+    li.addEventListener('focusin', () => btn.setAttribute('aria-expanded', 'true'));
+    li.addEventListener('focusout', e => { if(!li.contains(e.relatedTarget)) btn.setAttribute('aria-expanded', 'false'); });
+  });
+  const mn = document.getElementById('mnav'), burger = document.getElementById('burger');
+  const setMenu = open => { mn.hidden = !open; burger.setAttribute('aria-expanded', String(open)); document.body.style.overflow = open ? 'hidden' : ''; };
+  burger.addEventListener('click', () => setMenu(true));
+  document.getElementById('mclose').addEventListener('click', () => setMenu(false));
+  mn.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && !mn.hidden) setMenu(false); });
+</script>
+</body>
+</html>

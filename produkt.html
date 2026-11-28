@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karta gatunku ArgiopeTerra</title>
+<meta name="robots" content="noindex">
+<script>
+  /* Język: wybór z tej wizyty (ustawiony na stronie głównej), potem polski. Do wczytania tłumaczenia strona jest ukryta. */
+  (function(){
+    var c = ['pl','en','de','cs','uk','es','fr','it'], h = location.hash.slice(1).toLowerCase(), s = null, d = document.documentElement;
+    try { s = sessionStorage.getItem('lang'); } catch(e){ if(/^i18n:/.test(window.name)) s = window.name.slice(5); }
+    var l = c.indexOf(h) > -1 ? h : c.indexOf(s) > -1 ? s : 'pl';
+    window.__lang = l; d.lang = l;
+    if(l !== 'pl'){ d.classList.add('i18n-wait'); setTimeout(function(){ d.classList.remove('i18n-wait'); }, 2500); }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Układ: galeria po lewej (przyklejona), zakup po prawej; niżej karta gatunku, opis, podobne, pytania.
+     Marka ArgiopeTerra: czerń + złoto, Playfair Display (nagłówki) + Open Sans (tekst). */
+  :root{
+    color-scheme:dark;
+    --bg:#0c0b0a; --surface:#151311; --surface-2:#1d1a17; --line:#2d2924; --line-2:#3b362f;
+    --text:#f4efe6; --muted:#b9b1a3; --faint:#8f877a; --body:#d8d1c4;
+    --gold:#f0b23a; --gold-2:#ffc85c; --gold-ink:#1b1407; --sale:#ff7a59; --ok:#9fd38a; --out:#5d574f; --okink:#2f7a1f;
+    --radius:14px; --wrap:1240px;
+    --serif:"Playfair Display", Georgia, "Times New Roman", serif;
+    --sans:"Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:70;background:var(--bg)}
+  img{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;cursor:pointer}
+  h1,h2,h3{text-wrap:balance}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .skip{position:absolute;left:12px;top:-80px;z-index:100;background:var(--gold);color:var(--gold-ink);font-weight:700;padding:10px 16px;border-radius:10px}
+  .skip:focus{top:12px}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+  i.lat,em.lat,.lat{font-family:var(--sans);font-style:italic}
+
+  /* pasek koncepcji + promo + nagłówek */
+  .concept{background:var(--surface-2);border-bottom:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+  .concept .wrap{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;align-items:center;min-height:36px;padding-block:6px;text-align:center}
+  .concept b{color:var(--text);font-weight:600}
+  .concept a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+  .promo{background:var(--gold);color:var(--gold-ink);font-weight:600;font-size:14.5px}
+  .promo .wrap{display:flex;gap:16px;align-items:center;justify-content:center;min-height:40px;text-align:center;flex-wrap:wrap;padding-block:6px}
+  .promo a{text-decoration:underline;text-underline-offset:3px;font-weight:700}
+  .header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:rgba(12,11,10,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .header .wrap{display:flex;align-items:center;gap:20px;height:72px}
+  .logo img{height:44px;width:auto;mix-blend-mode:lighten}
+  .nav{display:flex;gap:2px;margin:0 auto 0 0;padding:0;list-style:none}
+  .nav a{display:block;padding:10px 10px;border-radius:10px;font-weight:600;font-size:15px;white-space:nowrap}
+  .nav a:hover{background:var(--surface-2)}
+  .nav a.is-hot{color:var(--gold)}
+  .tools{display:flex;align-items:center;gap:6px}
+  /* przełącznik języka */
+  .i18n-wait body{opacity:0}
+  .lsw{position:relative}
+  .lsw-btn{display:flex;align-items:center;gap:6px;height:44px;padding:0 10px 0 11px;border-radius:12px;border:1px solid var(--line);background:none;font-weight:700;font-size:14px;letter-spacing:.04em;color:var(--muted)}
+  .lsw-btn:hover,.lsw-btn[aria-expanded="true"]{color:var(--text);border-color:var(--line-2);background:var(--surface-2)}
+  .lsw-btn svg{width:17px;height:17px;flex:none}
+  .lsw-btn .lsw-caret{width:13px;height:13px;opacity:.7}
+  .lsw-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:214px;padding:6px;display:grid;gap:2px;background:var(--surface);border:1px solid var(--line-2);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+  .lsw-item{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:none;text-align:left;font-weight:600;font-size:15px;color:var(--text)}
+  .lsw-item:hover{background:var(--surface-2)}
+  .lsw-item .lsw-c{width:24px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--faint)}
+  .lsw-item[aria-pressed="true"],.lsw-item[aria-pressed="true"] .lsw-c{color:var(--gold)}
+  .lsw-list{display:flex;flex-wrap:wrap;gap:4px 14px}
+  .lsw-list button{padding:2px 0;border:0;background:none;color:inherit;font:inherit}
+  .lsw-list button:hover{color:var(--text)}
+  .lsw-list button[aria-pressed="true"]{color:var(--gold);font-weight:600}
+  .icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid transparent;background:none;display:grid;place-items:center;position:relative}
+  .icon-btn:hover{background:var(--surface-2);border-color:var(--line)}
+  .icon-btn svg{width:22px;height:22px}
+  .cart-count{position:absolute;top:4px;right:2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--gold);color:var(--gold-ink);font-size:12px;font-weight:800;display:grid;place-items:center;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+  .cart-count.on{transform:scale(1)}
+  .burger{display:none}
+  /* dopasowanie nagłówka do długości tekstu (I18N.fit): 1 = ciaśniejsze menu, 2 = menu pod przyciskiem */
+  .header .wrap.fit-1 .nav a{font-size:14.5px;padding:10px 7px}
+  .header .wrap.fit-1 .lsw-btn .lsw-caret{display:none}
+  .header .wrap.fit-2{justify-content:space-between}
+  .header .wrap.fit-2 .nav{display:none}
+  .header .wrap.fit-2 .burger{display:grid}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 24px;border-radius:12px;font-weight:700;font-size:16px;border:1.5px solid transparent;background:transparent;transition:background .2s,border-color .2s,color .2s,transform .12s}
+  .btn:active{transform:translateY(1px)}
+  .btn svg{width:19px;height:19px;flex:none}
+  .btn-gold{background:var(--gold);color:var(--gold-ink)}
+  .btn-gold:hover{background:var(--gold-2)}
+  .btn-line{border-color:var(--line-2);color:var(--text)}
+  .btn-line:hover{border-color:var(--gold);color:var(--gold)}
+
+  .crumbs{display:flex;flex-wrap:wrap;gap:4px 0;padding-block:20px 22px;font-size:14px;color:var(--faint)}
+  .crumbs a:hover{color:var(--gold)}
+  .crumbs span{margin:0 9px;opacity:.6}
+  .crumbs b{color:var(--muted);font-weight:600}
+
+  /* produkt */
+  .pdp{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:start;padding-bottom:80px}
+  .gallery{position:sticky;top:calc(96px + env(safe-area-inset-top,0px))}
+  .stage{position:relative;aspect-ratio:1/1;max-width:100%;background:#000;border:1px solid var(--line-2);border-radius:18px;overflow:hidden;touch-action:pan-y;cursor:zoom-in;outline-offset:4px}
+  .track{display:flex;height:100%;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .slide{flex:0 0 100%;height:100%;display:grid;place-items:center;user-select:none}
+  .slide img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+  .g-nav{position:absolute;top:50%;transform:translateY(-50%);width:50px;height:50px;border-radius:50%;background:rgba(12,11,10,.8);border:1px solid var(--line-2);display:grid;place-items:center;transition:background .2s,opacity .2s}
+  .g-nav:hover{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+  .g-nav svg{width:22px;height:22px}
+  .g-prev{left:14px}.g-next{right:14px}
+  .g-nav[disabled]{opacity:0;pointer-events:none}
+  .g-chip{position:absolute;bottom:14px;height:38px;padding:0 14px;border-radius:999px;background:rgba(12,11,10,.8);border:1px solid var(--line-2);display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+  .g-count{left:14px}
+  .g-zoom{right:14px}
+  .g-zoom:hover{border-color:var(--gold);color:var(--gold)}
+  .g-zoom svg{width:18px;height:18px}
+  .thumbs{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .thumb{width:92px;height:92px;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:#000;padding:0;opacity:.65;transition:opacity .2s,border-color .2s}
+  .thumb:hover{opacity:1}
+  .thumb[aria-current="true"]{border-color:var(--gold);opacity:1}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .g-note{margin:12px 0 0;font-size:14px;color:var(--faint)}
+
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .badge{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:3px 12px;border-radius:999px;border:1px solid var(--line-2);font-size:13.5px;font-weight:700;color:var(--muted)}
+  .badge .dot{width:8px;height:8px}
+  .badge.gold{border-color:rgba(240,178,58,.5);color:var(--gold)}
+  .badge svg{width:15px;height:15px}
+  h1{font:800 clamp(2.1rem,3.6vw,3rem)/1.08 var(--serif);margin:0;letter-spacing:-.005em}
+  .sub{margin:8px 0 0;font-size:17.5px;color:var(--muted)}
+  .sub b{color:var(--text);font-weight:600}
+  .facts{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;padding:0;list-style:none}
+  .facts li{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:14.5px;font-weight:600}
+  .facts svg{width:18px;height:18px;color:var(--gold);flex:none}
+
+  .price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:24px 0 0;padding-block:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .price-row small{display:block;font-size:14px;color:var(--faint);margin-bottom:4px}
+  .price{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .stock{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--muted)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;background:var(--ok)}
+  .dot.low{background:var(--gold)} .dot.last{background:var(--sale)} .dot.out{background:var(--out)}
+
+  .picker{margin-top:22px}
+  .picker-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .picker-head h2{font:700 17px var(--sans);margin:0}
+  .linkish{background:none;border:0;padding:0;color:var(--gold);font-weight:600;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
+  .legend{margin:12px 0 0;padding:14px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:14.5px;color:var(--muted)}
+  .legend b{color:var(--text)}
+  .vgroup{margin-top:16px}
+  .vgroup h3{display:flex;gap:8px;align-items:baseline;margin:0 0 8px;font:700 15px var(--sans)}
+  .vgroup h3 span{font-weight:500;color:var(--faint);font-size:14px}
+  .vopts{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+  .vgroup.adult .vopts{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+  .vopt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:62px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--surface);text-align:left;transition:border-color .15s,background .15s}
+  .vopt:hover{border-color:var(--faint)}
+  .vopt .l{font-weight:700;font-size:16px;line-height:1.25}
+  .vopt .p{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .vopt .dot{position:absolute;top:10px;right:10px;width:8px;height:8px}
+  .vopt[aria-checked="true"]{border-color:var(--gold);background:rgba(240,178,58,.09)}
+  .vopt[aria-checked="true"] .p{color:var(--text)}
+  .vopt.out{border-style:dashed;background:none}
+  .vopt.out .l,.vopt.out .p{color:var(--faint)}
+  .single{margin-top:18px;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:15px}
+  .single b{font-weight:700}
+
+  .buy{display:grid;grid-template-columns:auto 1fr auto;gap:10px;margin-top:22px}
+  .qty{display:flex;align-items:center;border:1.5px solid var(--line-2);border-radius:12px;height:54px}
+  .qty button{width:44px;height:100%;border:0;background:none;font-size:20px;color:var(--muted)}
+  .qty button:hover{color:var(--gold)}
+  .qty input{width:36px;border:0;background:none;color:var(--text);text-align:center;font:700 16.5px var(--sans);-moz-appearance:textfield}
+  .qty input::-webkit-inner-spin-button{-webkit-appearance:none}
+  .fav{width:54px;height:54px;border-radius:12px;border:1.5px solid var(--line-2);background:none;display:grid;place-items:center}
+  .fav:hover{border-color:var(--gold)}
+  .fav svg{width:22px;height:22px}
+  .fav[aria-pressed="true"] svg{fill:var(--gold);color:var(--gold)}
+  .chosen{margin:10px 0 0;font-size:14.5px;color:var(--faint)}
+  .chosen b{color:var(--muted)}
+
+  .ship{margin-top:24px;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding-inline:18px}
+  .ship ul{list-style:none;margin:0;padding:0}
+  .ship li{display:grid;grid-template-columns:28px 1fr;gap:12px;padding-block:14px;border-top:1px solid var(--line)}
+  .ship li:first-child{border-top:0}
+  .ship svg{width:24px;height:24px;color:var(--gold);margin-top:1px}
+  .ship b{display:block;font-size:15.5px;line-height:1.35}
+  .ship span{font-size:14.5px;color:var(--muted)}
+  .ship-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:12px;border-top:1px solid var(--line);font-size:14.5px}
+  .ship-foot a{color:var(--gold);font-weight:600;display:inline-flex;gap:6px;align-items:center}
+  .ship-foot a:hover{text-decoration:underline;text-underline-offset:3px}
+  .ship-foot svg{width:16px;height:16px}
+
+  section{padding-block:84px;border-top:1px solid var(--line);scroll-margin-top:90px}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .eyebrow::before{content:"";width:26px;height:1.5px;background:currentColor}
+  .h2{font:700 clamp(1.9rem,3.2vw,2.6rem)/1.12 var(--serif);margin:12px 0 0}
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+  .link-more{color:var(--gold);font-weight:700}
+  .link-more:hover{text-decoration:underline;text-underline-offset:4px}
+
+  .sheet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface)}
+  .cell{min-width:0;padding:22px 22px 24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .cell:nth-child(4n){border-right:0}
+  .cell:nth-last-child(-n+4){border-bottom:0}
+  .cell .k{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+  .cell .k svg{width:17px;height:17px;color:var(--gold);flex:none}
+  .cell b{display:block;margin-top:10px;font:700 23px/1.2 var(--serif)}
+  .cell span.v{display:block;margin-top:6px;font-size:15px;color:var(--muted);line-height:1.5}
+  .meter{display:flex;gap:4px;margin-top:12px}
+  .meter i{flex:1;height:6px;border-radius:3px;background:var(--line-2)}
+  .meter i.on{background:var(--gold)}
+  .meter-ends{display:flex;justify-content:space-between;margin-top:6px;font-size:12.5px;color:var(--faint)}
+  .note{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;margin-top:16px;padding:18px 20px;border-radius:14px;border:1px solid var(--line);background:var(--surface)}
+  .note.gold{border-color:rgba(240,178,58,.35);background:rgba(240,178,58,.06)}
+  .note svg{width:26px;height:26px;color:var(--gold)}
+  .note b{display:block;font-size:16px}
+  .note p{margin:2px 0 0;color:var(--muted);font-size:15px}
+
+  .desc-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:64px;align-items:start}
+  .prose{max-width:680px;min-width:0}
+  .prose h2{font:700 clamp(1.9rem,3.2vw,2.6rem)/1.12 var(--serif);margin:12px 0 18px}
+  .prose h3{font:700 22px/1.25 var(--serif);margin:34px 0 10px}
+  .prose p{margin:0 0 14px;color:var(--body);font-size:17px;line-height:1.75}
+  .care{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .care li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:13px 18px;border-top:1px solid var(--line);font-size:16px;color:var(--body)}
+  .care li:first-child{border-top:0}
+  .care b{color:var(--text);font-weight:700}
+  .extras{position:sticky;top:calc(96px + env(safe-area-inset-top,0px));border:1px solid var(--line);border-radius:18px;background:var(--surface);padding:22px}
+  .extras h3{font:700 22px var(--serif);margin:0}
+  .extras > p{margin:6px 0 14px;color:var(--muted);font-size:15px}
+  .extra{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding-block:12px;border-top:1px solid var(--line)}
+  .extra img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:#000}
+  .extra b{display:block;font-size:15px;line-height:1.3}
+  .extra span{font-size:14.5px;color:var(--muted)}
+  .extra s{color:var(--faint);margin-left:4px;font-size:13.5px}
+  .plus{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line-2);background:none;display:grid;place-items:center;color:var(--gold)}
+  .plus:hover{border-color:var(--gold)}
+  .plus.done{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+  .plus svg{width:18px;height:18px}
+  .extras .btn{width:100%;margin-top:14px;height:50px;font-size:15.5px}
+
+  .rel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+  .card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:border-color .2s,transform .2s}
+  .card:hover{border-color:var(--line-2);transform:translateY(-2px)}
+  .card .im{position:relative;aspect-ratio:4/3;max-width:100%;background:#000}
+  .card .im img{width:100%;height:100%;object-fit:cover}
+  .card .tag{position:absolute;top:10px;left:10px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:4px 8px;border-radius:6px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line-2)}
+  .card .bd{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1}
+  .card h3{margin:0;font-size:17px;line-height:1.3}
+  .card .lat{color:var(--muted);font-size:15px}
+  .card .lvl{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:13.5px;font-weight:600;color:var(--muted)}
+  .card .pr{margin-top:auto;padding-top:12px;font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+  .card .pr small{font-size:13px;font-weight:500;color:var(--faint)}
+  .all{display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:22px;border:1px dashed var(--line-2);border-radius:var(--radius);transition:border-color .2s}
+  .all:hover{border-color:var(--gold)}
+  .all b{font:700 24px/1.2 var(--serif)}
+  .all span{color:var(--gold);font-weight:700}
+
+  .faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
+  .faq p.lead{color:var(--muted);font-size:17px}
+  details{border-top:1px solid var(--line)}
+  details:last-child{border-bottom:1px solid var(--line)}
+  summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding-block:20px;font-weight:700;font-size:17px}
+  summary::-webkit-details-marker{display:none}
+  summary svg{width:22px;height:22px;color:var(--gold);flex:none;transition:transform .25s}
+  details[open] summary svg{transform:rotate(45deg)}
+  details p{margin:0 0 20px;padding-right:40px;color:var(--muted)}
+
+  footer{border-top:1px solid var(--line);padding-block:56px 30px;color:var(--muted);font-size:15px}
+  .foot{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:32px}
+  .foot h4{color:var(--text);font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 14px}
+  .foot ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+  .foot a:hover{color:var(--gold)}
+  .foot img{height:40px;width:auto;mix-blend-mode:lighten;margin-bottom:14px}
+  .foot-bot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:40px;padding-top:22px;font-size:13.5px;color:var(--faint)}
+
+  .lb{position:fixed;inset:0;z-index:200;background:rgba(6,5,4,.97);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);opacity:0;pointer-events:none;transition:opacity .2s}
+  .lb.open{opacity:1;pointer-events:auto}
+  .lb-top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 18px}
+  .lb-top .t{font:700 19px var(--serif)}
+  .lb-top .c{font-weight:700;font-size:14.5px;color:var(--muted);margin-left:12px;font-variant-numeric:tabular-nums}
+  .lb-stage{position:relative;overflow:hidden;display:grid;place-items:center;padding:0 72px;touch-action:none}
+  .lb-stage img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;transition:transform .25s ease;user-select:none;-webkit-user-drag:none}
+  .lb-stage.zoomed img{cursor:zoom-out;transform:scale(2.4)}
+  .lb .g-nav{position:absolute;z-index:2}
+  .lb-bottom{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 16px 18px}
+  .lb-thumbs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .lb-thumbs .thumb{width:64px;height:64px}
+  .lb-hint{margin:0;font-size:13.5px;color:var(--faint);text-align:center}
+
+  .mbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:rgba(21,19,17,.97);border-top:1px solid var(--line-2);transform:translateY(110%);transition:transform .3s}
+  .mbar.on{transform:none}
+  .mbar b{display:block;font-size:19px;line-height:1.2;font-variant-numeric:tabular-nums}
+  .mbar span{font-size:13.5px;color:var(--muted)}
+  .mbar .btn{height:48px;padding:0 20px;font-size:15px}
+
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,180%);background:var(--text);color:var(--bg);font-weight:600;padding:14px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:300;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);max-width:calc(100vw - 32px)}
+  .toast.on{transform:translate(-50%,0)}
+  .toast svg{width:22px;height:22px;color:var(--okink);flex:none}
+
+  @media (max-width:1100px){
+    .nav{display:none}
+    .burger{display:grid}
+    .header .wrap{justify-content:space-between}
+    .desc-grid{grid-template-columns:minmax(0,1fr) 320px;gap:40px}
+    .rel{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:900px){
+    .pdp{grid-template-columns:1fr;gap:28px;padding-bottom:56px}
+    .gallery{position:static}
+    .sheet{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cell:nth-child(4n){border-right:1px solid var(--line)}
+    .cell:nth-child(2n){border-right:0}
+    .cell:nth-last-child(-n+4){border-bottom:1px solid var(--line)}
+    .cell:nth-last-child(-n+2){border-bottom:0}
+    .desc-grid,.faq{grid-template-columns:1fr;gap:36px}
+    .extras{position:static}
+    section{padding-block:64px}
+    .mbar{display:flex}
+    footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+    .foot{grid-template-columns:1fr 1fr}
+    .foot > div:first-child{grid-column:1/-1}
+    .lb-stage{padding:0 12px}
+    .lb .g-nav{display:none}
+  }
+  @media (max-width:600px){
+    .wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+    .concept{font-size:12.5px}
+    .promo{font-size:13.5px}
+    .promo .long{display:none}
+    .header .wrap{height:62px;gap:8px}
+    .logo img{height:34px}
+    .tools .acc{display:none}
+    .lsw-btn{padding:0 9px;gap:5px}
+    .lsw-btn .lsw-caret{display:none}
+    .crumbs{font-size:13px;padding-block:14px}
+    .stage{border-radius:14px}
+    .g-nav{width:42px;height:42px}
+    .thumb{width:72px;height:72px}
+    .price{font-size:30px}
+    .vopts{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
+    .vgroup.adult .vopts{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+    .vopt{padding:9px 8px;min-height:58px}
+    .vopt .l{font-size:15px}
+    .vopt .p{font-size:13px}
+    .buy{grid-template-columns:auto 1fr}
+    .fav{display:none}
+    .sheet{grid-template-columns:1fr}
+    .cell,.cell:nth-child(n){border-right:0;border-bottom:1px solid var(--line)}
+    .cell:last-child{border-bottom:0}
+    .cell b{font-size:21px}
+    .care li{grid-template-columns:1fr;gap:2px}
+    .prose p{font-size:16.5px}
+    .rel{gap:12px}
+    .card h3{font-size:15.5px}
+    details p{padding-right:4px}
+  }
+  /* węższy ekran komputera: menu w jednej linii także w dłuższych językach */
+  @media (min-width:1101px) and (max-width:1280px){
+    .lsw-btn .lsw-caret{display:none}
+    .nav a{font-size:14.5px;padding:10px 8px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#tresc">Przejdź do treści</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2" stroke-linecap="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3.5V16h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.2 2.2 4.4-4.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6" stroke-linecap="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5Z"/></symbol>
+    <symbol id="i-thermo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0Z"/><path d="M12 16v-5"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.5s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 15.5 15.5 3 21 8.5 8.5 21z"/><path d="m7 11.5 2 2M10 8.5l1.5 1.5M13 5.5l2 2M16 8.5l1.5 1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-ground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 18h18"/><path d="M6 18c1-3 3-4.5 6-4.5s5 1.5 6 4.5"/><circle cx="12" cy="10" r="2.2"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 3c3.5 0 6 2.6 6 5.5S15.5 14 12 14s-6-2.6-6-5.5S8.5 3 12 3Z"/></symbol>
+    <symbol id="i-burrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 8h18"/><path d="M8 8c0 5 1.5 9 4 9s4-4 4-9"/><circle cx="12" cy="14.5" r="1.4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-snail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 18h13a5 5 0 0 0 0-10 4 4 0 0 0-4 4 2.5 2.5 0 0 0 5 0"/><path d="M3 18c0-2 1-3 3-3"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14Z"/><path d="M5 19 13 11"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 21 19H3L12 3.5Z"/><path d="M12 10v4M12 16.6v.4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-venom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v5a4 4 0 0 0 8 0V3"/><path d="M12 12v4"/><path d="M12 19.5v.5"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4V5Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="concept" role="note">
+  <div class="wrap"><span><b>Koncepcja nowej strony ArgiopeTerra.</b> To projekt poglądowy, nie oficjalny sklep.</span><a href="https://argiopeterra.pl" target="_blank" rel="noopener">Aktualny sklep: argiopeterra.pl</a></div>
+</div>
+<div class="promo">
+  <div class="wrap"><span><b>Black Week 2026:</b> młody ptasznik za 1 zł<span class="long"> do zestawu Pierwszy Pająk</span></span><a href="index.html#black-week">Zobacz ofertę</a></div>
+</div>
+
+<header class="header">
+  <div class="wrap" data-fit="2">
+    <a class="logo" href="index.html" aria-label="ArgiopeTerra, strona główna"><img src="assets/logo.jpg" alt="ArgiopeTerra, egzotyczne bezkręgowce"></a>
+    <ul class="nav">
+      <li><a href="index.html#kategorie">Zwierzęta</a></li>
+      <li><a href="index.html#kategorie">Akcesoria</a></li>
+      <li><a href="index.html#pierwszy-pajak">Pierwszy pająk</a></li>
+      <li><a href="index.html#polka">Książki i kalendarze</a></li>
+      <li><a href="index.html#dostawa">Dostawa</a></li>
+      <li><a class="is-hot" href="index.html#black-week">Black Week</a></li>
+    </ul>
+    <div class="tools">
+      <a class="icon-btn" href="index.html" aria-label="Szukaj"><svg><use href="#i-search"/></svg></a>
+      <div data-lang-switch></div>
+      <a class="icon-btn acc" href="index.html" aria-label="Moje konto"><svg><use href="#i-user"/></svg></a>
+      <a class="icon-btn" href="index.html" aria-label="Koszyk"><svg><use href="#i-bag"/></svg><span class="cart-count" id="cartCount" data-dyn>0</span></a>
+      <a class="icon-btn burger" href="index.html" aria-label="Menu"><svg><use href="#i-menu"/></svg></a>
+    </div>
+  </div>
+</header>
+
+<main id="tresc">
+  <div class="wrap">
+    <nav class="crumbs" id="crumbs" aria-label="Okruszki" data-dyn></nav>
+    <div class="pdp">
+      <div class="gallery">
+        <div class="stage" id="stage" tabindex="0" aria-roledescription="galeria" aria-label="Zdjęcia okazu. Strzałki zmieniają zdjęcie, Enter otwiera powiększenie.">
+          <div class="track" id="track" data-dyn></div>
+          <button class="g-nav g-prev" id="gPrev" aria-label="Poprzednie zdjęcie"><svg><use href="#i-left"/></svg></button>
+          <button class="g-nav g-next" id="gNext" aria-label="Następne zdjęcie"><svg><use href="#i-right"/></svg></button>
+          <span class="g-chip g-count" id="gCount" data-dyn>1 / 1</span>
+          <button class="g-chip g-zoom" id="gZoom"><svg><use href="#i-zoom"/></svg>Powiększ</button>
+        </div>
+        <div class="thumbs" id="thumbs" data-dyn></div>
+        <p class="g-note" id="gNote" data-dyn></p>
+      </div>
+
+      <div class="buybox">
+        <div class="badges" id="badges" data-dyn></div>
+        <h1 id="pName" data-dyn></h1>
+        <p class="sub" id="pSub" data-dyn></p>
+        <ul class="facts" id="facts" data-dyn></ul>
+
+        <div class="price-row">
+          <div><small id="priceLabel" data-dyn>Cena</small><div class="price" id="price" data-dyn></div></div>
+          <div class="stock" id="stock" data-dyn></div>
+        </div>
+
+        <div class="picker" id="picker" role="radiogroup" aria-labelledby="pickerTitle">
+          <div class="picker-head">
+            <h2 id="pickerTitle">Wybierz wielkość</h2>
+            <button class="linkish" id="legendBtn" aria-expanded="false" aria-controls="legend">Co znaczy L i DC?</button>
+          </div>
+          <div class="legend" id="legend" hidden>
+            <b>L1, L2, L3…</b> to liczba wylinek. Im wyższa, tym większy i starszy pająk, a u młodych płci nie da się jeszcze ustalić.<br>
+            <b>DC</b> to długość ciała w centymetrach, bez odnóży. Przy podrośniętych okazach podajemy też płeć.
+          </div>
+          <div id="groups" data-dyn></div>
+        </div>
+        <div class="single" id="single" hidden data-dyn></div>
+
+        <div class="buy">
+          <div class="qty"><button id="qMinus" aria-label="Mniej">−</button><label class="sr" for="qty">Ilość</label><input id="qty" type="number" value="1" min="1" max="20" inputmode="numeric"><button id="qPlus" aria-label="Więcej">+</button></div>
+          <button class="btn btn-gold" id="buyBtn" data-dyn></button>
+          <button class="fav" id="fav" aria-pressed="false" aria-label="Dodaj do przechowalni"><svg><use href="#i-heart"/></svg></button>
+        </div>
+        <p class="chosen" id="chosen" data-dyn></p>
+
+        <div class="ship">
+          <ul>
+            <li><svg><use href="#i-truck"/></svg><div><b>Kurier Pocztex, transport żywych zwierząt: 35 zł</b><span>Przy zamówieniu od 300 zł dopłacasz tylko 10 zł, od 500 zł wysyłka jest gratis.</span></div></li>
+            <li><svg><use href="#i-shield"/></svg><div><b>Gwarancja żywej dostawy</b><span>Termoopakowanie, a zimą heatpack. Pająki wysyłamy tylko w sprzyjającą pogodę.</span></div></li>
+            <li id="shipCites"><svg><use href="#i-doc"/></svg><div><b>Zaświadczenie o urodzeniu w hodowli</b><span>Gatunek z listy CITES, dokument dołączamy do paragonu.</span></div></li>
+            <li><svg><use href="#i-globe"/></svg><div><b>Wysyłka do UE</b><span>UPS Express lub FedEx Priority, z gwarancją żywej dostawy.</span></div></li>
+          </ul>
+          <div class="ship-foot"><a href="index.html#dostawa">Zasady dostawy</a><a href="index.html#pomoc"><svg><use href="#i-chat"/></svg>Zapytaj o ten okaz</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="karta">
+    <div class="wrap">
+      <div class="sec-head"><div><span class="eyebrow">Karta gatunku</span><h2 class="h2">Najważniejsze w pigułce</h2></div></div>
+      <div class="sheet" id="sheet" data-dyn></div>
+      <div id="noteBox" data-dyn></div>
+    </div>
+  </section>
+
+  <section id="opis">
+    <div class="wrap desc-grid">
+      <article class="prose" id="prose" data-dyn></article>
+      <aside class="extras">
+        <h3>Przyda się do hodowli</h3>
+        <p>Akcesoria, które pojadą w jednej paczce z pająkiem.</p>
+        <div class="extra"><img src="assets/pojemnik-425.jpg" alt=""><div><b>Pojemnik z wentylacją 425 ml</b><span>9,50 zł</span></div><button class="plus" data-x="Pojemnik z wentylacją 425 ml" aria-label="Dodaj pojemnik z wentylacją"><svg><use href="#i-plus"/></svg></button></div>
+        <div class="extra"><img src="assets/kora-tuba.jpg" alt=""><div><b>Tuba dębu korkowego</b><span>9,00 zł <s>12,00 zł</s></span></div><button class="plus" data-x="Tuba dębu korkowego" aria-label="Dodaj tubę dębu korkowego"><svg><use href="#i-plus"/></svg></button></div>
+        <div class="extra"><img src="assets/peseta.jpg" alt=""><div><b>Pęseta bambusowa 16,5–28 cm</b><span>18,00 zł</span></div><button class="plus" data-x="Pęseta bambusowa" aria-label="Dodaj pęsetę bambusową"><svg><use href="#i-plus"/></svg></button></div>
+        <div class="extra"><img src="assets/heatpack.jpg" alt=""><div><b>Ogrzewacz Heat Pack 40+ h</b><span>7,00 zł</span></div><button class="plus" data-x="Heat Pack 40+ h" aria-label="Dodaj ogrzewacz Heat Pack"><svg><use href="#i-plus"/></svg></button></div>
+        <button class="btn btn-line" id="addAll">Dodaj wszystkie 4 za 43,50 zł</button>
+      </aside>
+    </div>
+  </section>
+
+  <section id="podobne">
+    <div class="wrap">
+      <div class="sec-head"><div><span class="eyebrow">Podobne gatunki</span><h2 class="h2">Zobacz też</h2></div><a class="link-more" href="index.html#polecane">Wszystkie zwierzęta</a></div>
+      <div class="rel" id="rel" data-dyn></div>
+    </div>
+  </section>
+
+  <section id="pytania">
+    <div class="wrap faq">
+      <div>
+        <span class="eyebrow">Przed zakupem</span>
+        <h2 class="h2">Najczęstsze pytania</h2>
+        <p class="lead">Nie ma tu odpowiedzi? Napisz do nas. Doradzamy z doświadczenia hodowcy, nie z katalogu.</p>
+        <a class="btn btn-line" href="index.html#pomoc" style="margin-top:8px"><svg><use href="#i-chat"/></svg>Napisz do nas</a>
+      </div>
+      <div id="faqList" data-dyn></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><img src="assets/logo.jpg" alt="ArgiopeTerra"><p style="margin:0;max-width:22em">Egzotyczne bezkręgowce z gwarancją żywej dostawy.</p></div>
+      <div><h4>Pomoc</h4><ul><li><a href="index.html#pomoc">Zwroty i reklamacje</a></li><li><a href="index.html#pomoc">Pytania i odpowiedzi</a></li><li><a href="index.html#pomoc">Regulamin</a></li></ul></div>
+      <div><h4>Dostawa</h4><ul><li><a href="index.html#dostawa">Płatność i dostawa</a></li><li><a href="index.html#dostawa">Wysyłka do UE</a></li></ul></div>
+      <div><h4>Moje konto</h4><ul><li><a href="index.html">Zamówienia</a></li><li><a href="index.html">Przechowalnia</a></li></ul></div>
+      <div><h4>O nas</h4><ul><li><a href="index.html#pomoc">Kontakt</a></li><li><a href="index.html#black-week">Promocje</a></li></ul></div>
+    </div>
+    <div class="foot-bot"><span>Projekt koncepcyjny. Nazwa, logo, zdjęcia, ceny i opisy pochodzą ze sklepu argiopeterra.pl (stan na 28.11.2026).</span><div data-lang-list></div></div>
+  </div>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbTitle" aria-hidden="true">
+  <div class="lb-top"><div><span class="t" id="lbTitle" data-dyn></span><span class="c" id="lbCount" data-dyn></span></div><button class="icon-btn" id="lbClose" aria-label="Zamknij powiększenie"><svg><use href="#i-x"/></svg></button></div>
+  <div class="lb-stage" id="lbStage">
+    <button class="g-nav g-prev" id="lbPrev" aria-label="Poprzednie zdjęcie"><svg><use href="#i-left"/></svg></button>
+    <img id="lbImg" alt="">
+    <button class="g-nav g-next" id="lbNext" aria-label="Następne zdjęcie"><svg><use href="#i-right"/></svg></button>
+  </div>
+  <div class="lb-bottom"><div class="lb-thumbs" id="lbThumbs" data-dyn></div><p class="lb-hint">Kliknij zdjęcie, żeby je przybliżyć, i przesuwaj kursorem lub palcem. Strzałki zmieniają zdjęcie, Esc zamyka.</p></div>
+</div>
+
+<div class="mbar" id="mbar"><div><b id="mbPrice" data-dyn></b><span id="mbVar" data-dyn></span></div><button class="btn btn-gold" id="mbBuy" data-dyn>Do koszyka</button></div>
+<div class="toast" id="toast" role="status"><svg><use href="#i-check"/></svg><span id="toastText" data-dyn></span></div>
+
+<script>
+/* Tłumaczenia stron koncepcyjnych (ArgiopeTerra, Venomous Art).
+   - Tekst z HTML tłumaczy się sam: kluczem w słowniku i18n/<kod>.json jest polski oryginał.
+   - Tekst budowany w JavaScripcie strona przepuszcza przez I18N.t('polski tekst')
+     i przerysowuje po zmianie języka (I18N.on). Takie miejsca mają atrybut data-dyn.
+   - Kwoty „N zł” zostają w tłumaczeniach po polsku; format PLN dla danego języka nadaje I18N.m().
+   - Język: #kod w adresie, potem wybór z tej wizyty, potem polski. Ustala go już skrypt w <head>. */
+(function(){
+  'use strict';
+  const LANGS = [
+    ['pl', 'Polski', 'pl-PL'], ['en', 'English', 'en-GB'], ['de', 'Deutsch', 'de-DE'], ['cs', 'Čeština', 'cs-CZ'],
+    ['uk', 'Українська', 'uk-UA'], ['es', 'Español', 'es-ES'], ['fr', 'Français', 'fr-FR'], ['it', 'Italiano', 'it-IT'],
+  ];
+  const CODES = LANGS.map(l => l[0]);
+  const NAME = Object.fromEntries(LANGS.map(l => [l[0], l[1]]));
+  const LOCALE = Object.fromEntries(LANGS.map(l => [l[0], l[2]]));
+  const LABEL = {pl:'Język', en:'Language', de:'Sprache', cs:'Jazyk', uk:'Мова', es:'Idioma', fr:'Langue', it:'Lingua'};
+
+  let lang = 'pl', dict = {}, rec = null, recCtx = '';
+  const cache = {}, subs = [], units = [];
+  const norm = s => String(s).replace(/[ \t\n\r\f]+/g, ' ').trim();
+  const letters = s => /\p{L}/u.test(s);
+
+  /* ---------- wybór języka na czas wizyty (strona główna ↔ karta produktu) ---------- */
+  const store = {
+    get(){
+      let v = null;
+      try { v = sessionStorage.getItem('lang'); }
+      catch(e){ if(/^i18n:/.test(window.name)) v = window.name.slice(5); }
+      return CODES.includes(v) ? v : null;
+    },
+    set(v){
+      try { sessionStorage.setItem('lang', v); }
+      catch(e){ if(!window.name || /^i18n:/.test(window.name)) window.name = 'i18n:' + v; }
+    },
+  };
+
+  /* ---------- kwoty, liczby, atrybuty ---------- */
+  const MONEY = /(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:,(\d{1,2}))?[ \u00a0]?zł(?![a-ząćęłńóśźż])/gi;
+  function money(n, digits){
+    if(digits == null) digits = Number.isInteger(n) ? 0 : 2;
+    return new Intl.NumberFormat(LOCALE[lang], {style:'currency', currency:'PLN', minimumFractionDigits:digits, maximumFractionDigits:digits}).format(n);
+  }
+  const m = s => (lang === 'pl' || s == null) ? s
+    : String(s).replace(MONEY, (all, int, dec) => money(+int.replace(/\D/g, '') + (dec ? +('0.' + dec) : 0), dec ? 2 : 0));
+  const num = s => (lang === 'en' && s != null) ? String(s).replace(/(\d),(\d)/g, '$1.$2') : s;
+  const strip = s => String(s).replace(/<[^>]+>/g, '');
+  const attr = s => strip(s).replace(/&(?!(?:[a-z]+|#\d+);)/gi, '&amp;').replace(/"/g, '&quot;');
+
+  /* ---------- tekst z JavaScriptu ---------- */
+  function t(s, vars){
+    if(s == null || s === '') return s;
+    const key = norm(s);
+    if(rec && !rec.has(key)) rec.set(key, recCtx);
+    let out = lang === 'pl' ? s : (dict[key] != null ? dict[key] : s);
+    if(vars) out = out.replace(/\{(\w+)\}/g, (all, k) => vars[k] != null ? vars[k] : all);
+    return m(out);
+  }
+
+  /* ---------- tekst z HTML ---------- */
+  const INLINE = new Set(['B','STRONG','I','EM','BR','SMALL','S','U','MARK','SUP','SUB','SPAN','A','ABBR','TIME','Q','CITE','WBR','DEL','INS']);
+  const LEAF = new Set(['INPUT','TEXTAREA','SELECT','OUTPUT','VIDEO','AUDIO','CANVAS','IFRAME','NOSCRIPT','TEMPLATE','IMG']);
+  const ATTRS = ['alt', 'title', 'aria-label', 'placeholder'];
+  const skip = el => el.hasAttribute('data-dyn') || el.getAttribute('translate') === 'no';
+
+  /* Element z samym tekstem i znacznikami formatowania (b, i, a, span…) tłumaczy się w całości, żeby tłumacz widział
+     pełne zdanie. W pozostałych tłumaczy się pojedyncze węzły tekstowe, a ikony i przyciski zostają nietknięte. */
+  function collect(el){
+    const tag = el.tagName.toUpperCase();
+    if(tag === 'SCRIPT' || tag === 'STYLE' || tag === 'SVG' || skip(el)) return;
+    for(const a of ATTRS){
+      const v = el.getAttribute(a);
+      if(v && letters(v)) units.push({type:'attr', el, attr:a, orig:v, pl:norm(v)});
+    }
+    if(LEAF.has(tag)) return;
+    const kids = [...el.childNodes];
+    const direct = kids.some(n => n.nodeType === 3 && /\S/.test(n.nodeValue));
+    if(direct && [...el.querySelectorAll('*')].every(d => INLINE.has(d.tagName.toUpperCase()) && !d.id && !skip(d))){
+      if(letters(el.textContent)) units.push({type:'html', el, orig:el.innerHTML, pl:norm(el.innerHTML)});
+      return;
+    }
+    for(const n of kids){
+      if(n.nodeType === 1) collect(n);
+      else if(n.nodeType === 3 && letters(n.nodeValue)){
+        const v = n.nodeValue;
+        units.push({type:'text', node:n, orig:v, pl:norm(v), lead:/^[ \t\n\r\f]/.test(v) ? ' ' : '', trail:/[ \t\n\r\f]$/.test(v) ? ' ' : ''});
+      }
+    }
+  }
+  function translated(u){
+    if(lang === 'pl') return u.orig;
+    const hit = dict[u.pl];
+    return u.type === 'text' ? u.lead + m(hit != null ? hit : u.pl) + u.trail : m(hit != null ? hit : u.orig);
+  }
+  function apply(){
+    for(const u of units){
+      const v = translated(u);
+      if(u.type === 'attr') u.el.setAttribute(u.attr, v);
+      else if(u.type === 'html') u.el.innerHTML = v;
+      else u.node.nodeValue = v;
+    }
+    document.title = t(TITLE);
+  }
+
+  /* ---------- przełączniki ---------- */
+  const GLOBE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5Z"/></svg>';
+  const CARET = '<svg class="lsw-caret" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+  function mount(){
+    document.querySelectorAll('[data-lang-switch]').forEach(box => {
+      box.setAttribute('data-dyn', '');
+      box.classList.add('lsw');
+      box.innerHTML = `<button type="button" class="lsw-btn" aria-haspopup="true" aria-expanded="false">${GLOBE}<span class="lsw-code"></span>${CARET}</button>`
+        + `<div class="lsw-menu" hidden>${LANGS.map(([c, n]) => `<button type="button" class="lsw-item" data-lang="${c}" lang="${c}" aria-pressed="false"><span class="lsw-c">${c.toUpperCase()}</span><span>${n}</span></button>`).join('')}</div>`;
+      const btn = box.querySelector('.lsw-btn'), menu = box.querySelector('.lsw-menu'), items = [...menu.querySelectorAll('button')];
+      const open = on => { menu.hidden = !on; btn.setAttribute('aria-expanded', String(on)); };
+      btn.addEventListener('click', () => { open(menu.hidden); if(!menu.hidden) (items.find(b => b.dataset.lang === lang) || items[0]).focus(); });
+      menu.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if(!b) return; open(false); btn.focus(); set(b.dataset.lang); });
+      document.addEventListener('click', e => { if(!box.contains(e.target)) open(false); });
+      box.addEventListener('focusout', e => { if(!box.contains(e.relatedTarget)) open(false); });
+      box.addEventListener('keydown', e => {
+        if(menu.hidden) return;
+        if(e.key === 'Escape'){ open(false); btn.focus(); return; }
+        if(e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        const n = items.length, i = items.indexOf(document.activeElement), down = e.key === 'ArrowDown';
+        items[i < 0 ? (down ? 0 : n - 1) : (i + (down ? 1 : n - 1)) % n].focus();
+        e.preventDefault();
+      });
+    });
+    document.querySelectorAll('[data-lang-list]').forEach(box => {
+      box.setAttribute('data-dyn', '');
+      box.setAttribute('role', 'group');
+      box.classList.add('lsw-list');
+      box.innerHTML = LANGS.map(([c, n]) => `<button type="button" data-lang="${c}" lang="${c}" aria-pressed="false">${n}</button>`).join('');
+      box.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if(b) set(b.dataset.lang); });
+    });
+  }
+  function sync(){
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    document.querySelectorAll('.lsw-code').forEach(s => s.textContent = lang.toUpperCase());
+    document.querySelectorAll('.lsw-btn').forEach(b => b.setAttribute('aria-label', `${LABEL[lang]}: ${NAME[lang]}`));
+    document.querySelectorAll('.lsw-list').forEach(b => b.setAttribute('aria-label', LABEL[lang]));
+  }
+
+  /* ---------- dopasowanie do długości tekstu ----------
+     Element z data-fit="N" dostaje kolejno klasy fit-1 … fit-N, dopóki jego treść się nie zmieści
+     (np. nagłówek: najpierw krótszy status i ciaśniejsze menu, potem menu pod przyciskiem). */
+  function fit(){
+    document.querySelectorAll('[data-fit]').forEach(box => {
+      const steps = +box.dataset.fit || 1;
+      for(let i = 1; i <= steps; i++) box.classList.remove('fit-' + i);
+      for(let i = 1; i <= steps && box.scrollWidth > box.clientWidth + 1; i++) box.classList.add('fit-' + i);
+    });
+  }
+  let fitting = 0;
+  window.addEventListener('resize', () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(fit); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+  /* ---------- zmiana języka ---------- */
+  async function load(code){
+    if(code === 'pl' || cache[code]) return true;
+    try {
+      const r = await fetch(`i18n/${code}.json`);
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      cache[code] = await r.json();
+      return true;
+    } catch(e){ console.warn('i18n: nie udało się wczytać słownika', code, e); return false; }
+  }
+  let ticket = 0;
+  async function set(code, initial){
+    if(!CODES.includes(code)) code = 'pl';
+    const mine = ++ticket;
+    const ok = await load(code);
+    if(mine !== ticket) return;
+    if(!ok) code = 'pl';
+    const changed = code !== lang;
+    lang = code; dict = code === 'pl' ? {} : cache[code];
+    document.documentElement.lang = code;
+    store.set(code);
+    if(changed){
+      apply();
+      for(const fn of subs){ try { fn(code); } catch(e){ console.error(e); } }
+    }
+    sync();
+    fit();
+    document.documentElement.classList.remove('i18n-wait');
+    /* na stronie głównej adres niesie język (#en), więc skopiowany link otworzy tę samą wersję */
+    const h = location.hash.slice(1);
+    if(!initial && HASH && (h === '' || CODES.includes(h)) && h !== code){ try { history.replaceState(null, '', '#' + code); } catch(e){} }
+  }
+  window.addEventListener('hashchange', () => { const h = location.hash.slice(1).toLowerCase(); if(CODES.includes(h) && h !== lang) set(h); });
+
+  /* ---------- start ---------- */
+  const TITLE = document.title;
+  const HASH = !!document.querySelector('meta[name="i18n-hash"]');
+  collect(document.body);
+  mount();
+  const ctxOf = u => {
+    const el = u.type === 'text' ? u.node.parentElement : u.el;
+    const box = el.closest('[id]'), land = el.closest('header, footer, nav');
+    return `${box ? '#' + box.id : land ? land.tagName.toLowerCase() : ''} <${el.tagName.toLowerCase()}${u.type === 'attr' ? ' ' + u.attr : ''}>`.trim();
+  };
+  window.I18N = {
+    t, m, money, num, attr, strip,
+    on: fn => { subs.push(fn); },
+    fit,
+    set: code => set(code),
+    get lang(){ return lang; },
+    langs: LANGS,
+    /* do wyciągania tekstów do tłumaczenia */
+    _units: () => units.map(u => ({pl:u.pl, ctx:ctxOf(u)})),
+    _record: ctx => { rec = rec || new Map(); recCtx = ctx || ''; },
+    _recorded: () => rec ? [...rec].map(([pl, ctx]) => ({pl, ctx})) : [],
+  };
+  set(window.__lang || store.get() || 'pl', true);
+})();
+</script>
+<script>
+/* Dane gatunków ze sklepu argiopeterra.pl (karty produktów, 28.11.2026). Warianty: [etykieta, grupa, cena, dostępność].
+   Grupy: L = młode, F = samice (DC), M = samce (DC), O = jeden okaz. Dostępność: high, mid, low, last, out. */
+const P = {
+  'brachypelma-hamorii': {
+    name:'Brachypelma hamorii', sub:'<b>Ptasznik czerwonokolanowy</b> · dawniej <i class="lat">B. smithi</i>', common:'Ptasznik czerwonokolanowy', short:'B. hamorii',
+    cat:'Ptaszniki', genus:'Brachypelma', level:'easy', levelText:'Nadaje się na pierwszego pająka', cites:'Ptasznik ten, podobnie jak cały rodzaj <i>Brachypelma</i>, jest wpisany na listę CITES. Do każdego pająka z tego rodzaju dołączamy, oprócz paragonu, zaświadczenie o urodzeniu w hodowli.',
+    imgs:[['assets/p/brachypelma-hamorii-1.jpg','assets/p/brachypelma-hamorii-1-hd.jpg','widok z góry na ciemnym podłożu'],['assets/p/brachypelma-hamorii-2.jpg','assets/p/brachypelma-hamorii-2-hd.jpg','na ziemi z mchem']],
+    gNote:'Zdjęcia przedstawiają dorosłe osobniki. Młode wybarwiają się z każdą kolejną wylinką.',
+    facts:[['i-ground','Naziemny'],['i-leaf','Łagodny'],['i-snail','Powolny'],['i-pin','Meksyk']],
+    sheet:{origin:['Meksyk','Jalisco, Colima, Nayarit'], temp:['20–26°C','Pokojowa wystarczy, bez dogrzewania'], hum:['40–50%','Podłoże w większości suche, lekko wilgotny kąt'], size:['6–8 cm','długości ciała samicy, ok. 14–16 cm z odnóżami'], group:['Naziemny','Polecany wszystkim hodowcom'], speed:['Powolny',1], venom:['Słaby',1], temper:['Łagodny',1]},
+    variants:[['L1','L',30,'mid'],['L2','L',30,'mid'],['L3','L',40,'mid'],['L4','L',50,'last'],['L5','L',60,'last'],['2–2,5 cm','F',160,'low'],['2,5–3 cm','F',200,'low'],['3,5–4 cm','F',220,'out'],['2–2,5 cm','M',100,'last'],['2,5–3 cm','M',120,'out'],['3–3,5 cm','M',140,'out']],
+    tagline:'Ikona terrarystyki',
+    about:'<i>Brachypelma hamorii</i>, dawniej znany jako <i>Brachypelma smithi</i>, to prawdopodobnie najbardziej rozpoznawalny ptasznik na świecie. Intensywnie czerwono-pomarańczowe „kolana” na ciemnych nogach to obraz, który kojarzy nawet ktoś, kto nigdy nie miał do czynienia z pająkami. W naturze żyje na suchych terenach z kamienistym podłożem i niską, kolczastą roślinnością.',
+    character:'Wyjątkowo łagodny, spokojny i cierpliwy. Toleruje obecność człowieka lepiej niż większość ptaszników. Rośnie wolno, ale samice mogą towarzyszyć hodowcy ponad 20 lat. Rzadko wyczesuje włoski parzące i nie próbuje gryźć.',
+    care:[['Podłoże','Mieszanka włókna kokosowego, warstwa 5–7 cm'],['Wyposażenie','Kryjówka i naczynie na wodę'],['Wilgotność','Większość podłoża sucha, niewielka część regularnie i delikatnie zraszana'],['Temperatura','Pokojowa, bez specjalnego ogrzewania'],['Karmienie','Raz w tygodniu: świerszcze lub karaczany proporcjonalne do wielkości pająka']],
+    forWhom:'Numer jeden wśród ptaszników dla początkujących i klasyka, do której wracają doświadczeni hodowcy. Jeśli masz mieć tylko jednego ptasznika w życiu, niech to będzie hamorii. Nie pożałujesz.',
+    related:['grammostola-pulchra','tliltocatl-albopilosus','caribena-versicolor']
+  },
+  'tliltocatl-albopilosus': {
+    name:'Tliltocatl albopilosus „Nicaragua”', sub:'<b>Ptasznik kędzierzawy</b> · w hobby „Curly Hair”', common:'Ptasznik kędzierzawy', short:'T. albopilosus',
+    cat:'Ptaszniki', genus:'Tliltocatl', level:'easy', levelText:'Polecany wszystkim hodowcom', cites:'Rodzaj <i>Tliltocatl</i> (dawniej <i>Brachypelma</i>) jest objęty konwencją CITES. Do każdego pająka dołączamy, oprócz paragonu, zaświadczenie o urodzeniu w hodowli.',
+    imgs:[['assets/p/tliltocatl-albopilosus-1.jpg','assets/p/tliltocatl-albopilosus-1-hd.jpg','na trawie'],['assets/p/tliltocatl-albopilosus-2.jpg','assets/p/tliltocatl-albopilosus-2-hd.jpg','na kamieniu'],['assets/p/tliltocatl-albopilosus-3.jpg','assets/p/tliltocatl-albopilosus-3-hd.jpg','wśród trawy'],['assets/p/tliltocatl-albopilosus-4.jpg','assets/p/tliltocatl-albopilosus-4-hd.jpg','z bliska']],
+    gNote:'Zdjęcia poglądowe gatunku. Wygląd okazu zależy od wieku i płci.',
+    facts:[['i-ground','Naziemny'],['i-leaf','Umiarkowany temperament'],['i-snail','Powolny'],['i-pin','Nikaragua, Honduras']],
+    sheet:{origin:['Nikaragua, Honduras','suche lasy i zarośla Ameryki Środkowej'], temp:['22–26°C','Pokojowa wystarczy'], hum:['50–60%','Większość podłoża sucha, niewielka część zraszana'], size:['7 cm','długości ciała'], group:['Naziemny','Polecany wszystkim hodowcom'], speed:['Powolny',1], venom:['Słaby',1], temper:['Umiarkowany',2]},
+    variants:[['L1','L',15,'out'],['L3','L',20,'low'],['L4','L',25,'out'],['L6','L',30,'low'],['2–2,5 cm','F',70,'last'],['2–2,5 cm','M',40,'out']],
+    tagline:'Kędzierzawe złoto',
+    about:'<i>Tliltocatl albopilosus</i>, w hobby znany jako „Curly Hair”, pochodzi z suchych lasów i zarośli Nikaragui i Hondurasu. Ciemne ciało pokrywają długie, kręcone, złotawe włoski, przez które wygląda, jakby nosił miniaturowe futro. Forma z Nikaragui jest szczególnie efektowna: gęste włoski tworzą złocisty nalot na całym ciele.',
+    character:'Spokojny i tolerancyjny wobec obecności człowieka, powolny i cierpliwy. To jeden z najlepszych ptaszników dla początkujących. Ma dobry apetyt i rośnie w umiarkowanym tempie.',
+    care:[['Podłoże','Torf kokosowy z piaskiem, warstwa 5–7 cm'],['Wyposażenie','Kryjówka i naczynie na wodę'],['Wilgotność','Większość podłoża sucha, niewielka część delikatnie zraszana'],['Temperatura','Pokojowa jest wystarczająca']],
+    forWhom:'Ptasznik, od którego wielu hodowców zaczyna przygodę i nigdy tego nie żałuje. Kędzierzawe złoto, legendarny spokój i zero wymagań. Jeśli szukasz pierwszego ptasznika, „Curly Hair” to strzał w dziesiątkę.',
+    related:['brachypelma-hamorii','grammostola-pulchra','caribena-versicolor']
+  },
+  'caribena-versicolor': {
+    name:'Caribena versicolor', sub:'<b>Ptasznik wielobarwny</b> · dawniej <i class="lat">Avicularia versicolor</i>', common:'Ptasznik wielobarwny', short:'C. versicolor',
+    cat:'Ptaszniki', genus:'Caribena', level:'mid', levelText:'Dla średnio zaawansowanych', note:'Gatunek nie wymaga zaświadczenia o urodzeniu w hodowli (CITES).',
+    imgs:[['assets/p/caribena-versicolor-1.jpg','assets/p/caribena-versicolor-1-hd.jpg','dorosła samica na korze'],['assets/p/caribena-versicolor-2.jpg','assets/p/caribena-versicolor-2-hd.jpg','na pniu drzewa']],
+    gNote:'Młode są intensywnie niebieskie, a barwy dorosłych pojawiają się z kolejnymi wylinkami.',
+    facts:[['i-tree','Nadrzewny'],['i-leaf','Łagodny'],['i-bolt','Umiarkowanie szybki'],['i-pin','Martynika']],
+    sheet:{origin:['Martynika','wilgotne lasy tropikalne Karaibów'], temp:['24–27°C','Stałe ciepło'], hum:['75–85%','Regularne zraszanie i doskonała wentylacja'], size:['6,5 cm','długości ciała samicy'], group:['Nadrzewny','Polecany średnio zaawansowanym'], speed:['Umiarkowanie szybki',2], venom:['Słaby',1], temper:['Łagodny',1]},
+    variants:[['L1','L',50,'out'],['L2','L',60,'out'],['L3','L',80,'low'],['L4','L',80,'last'],['2–2,5 cm','F',220,'low'],['2–2,5 cm','M',100,'last'],['3–3,5 cm','M',150,'last'],['4–4,5 cm','M',200,'out']],
+    tagline:'Metamorfoza kolorów',
+    about:'<i>Caribena versicolor</i> pochodzi z Martyniki, małej wyspy na Karaibach. To jeden z najpiękniejszych ptaszników nadrzewnych na świecie i jeden z niewielu, których młode są jeszcze bardziej spektakularne niż dorosłe. Młode mają intensywnie niebieskie ciało z czarnym deseniem, a z wiekiem kolory przechodzą w mozaikę zieleni, czerwieni i fioletu z metalicznym połyskiem.',
+    character:'Spokojna i łagodna. Buduje gęste, tunelowe pajęczyny w wyższych partiach terrarium i spędza w nich większość dnia. Gdy poczuje się zagrożona, potrafi wykonać charakterystyczny skok obronny. Ma dobry apetyt i rośnie w przyzwoitym tempie.',
+    care:[['Terrarium','Pionowe, z doskonałą wentylacją. Przy tym gatunku to absolutnie kluczowe'],['Wyposażenie','Kora dębu korkowego, gałęzie, sztuczna roślinność i naczynie na wodę na dnie'],['Wilgotność','Umiarkowana, regularne zraszanie. Gatunek jest wrażliwy na stojące powietrze'],['Temperatura','24–27°C']],
+    forWhom:'Jeden z najczęściej polecanych ptaszników nadrzewnych dla hodowców, którzy chcą wejść w świat <i>Avicularia</i> i pokrewnych rodzajów. Przemiana niebieskiego młodzika w wielobarwną samicę trwa miesiącami i nigdy się nie nudzi.',
+    related:['typhochlaena-seladonia','tliltocatl-albopilosus','brachypelma-hamorii']
+  },
+  'grammostola-pulchra': {
+    name:'Grammostola pulchra', sub:'<b>Ptasznik węglany</b>', common:'Ptasznik węglany', short:'G. pulchra',
+    cat:'Ptaszniki', genus:'Grammostola', level:'easy', levelText:'Polecany wszystkim hodowcom', note:'Gatunek nie wymaga zaświadczenia o urodzeniu w hodowli (CITES).',
+    imgs:[['assets/p/grammostola-pulchra-1.jpg','assets/p/grammostola-pulchra-1-hd.jpg','na kamieniach'],['assets/p/grammostola-pulchra-2.jpg','assets/p/grammostola-pulchra-2-hd.jpg','widok z góry']],
+    gNote:'Zdjęcia poglądowe gatunku. Wygląd okazu zależy od wieku i płci.',
+    facts:[['i-ground','Naziemny'],['i-leaf','Łagodny'],['i-snail','Powolny'],['i-pin','Brazylia, Urugwaj']],
+    sheet:{origin:['Brazylia, Urugwaj','trawiaste równiny pampasów'], temp:['20–24°C','Pokojowa wystarczy, bez dogrzewania'], hum:['60–70%','Regularne zraszanie'], size:['7–8 cm','długości ciała samicy'], group:['Naziemny','Polecany wszystkim hodowcom'], speed:['Powolny',1], venom:['Słaby',1], temper:['Łagodny',1]},
+    variants:[['L1','L',120,'out'],['L2','L',130,'out'],['L3','L',130,'out'],['L4','L',150,'last'],['2–2,5 cm','F',380,'low'],['3–3,5 cm','F',450,'last'],['2–2,5 cm','M',150,'last']],
+    tagline:'Aksamitna czerń',
+    about:'<i>Grammostola pulchra</i> pochodzi z trawiastych równin południowej Brazylii i Urugwaju. Całe ciało pokrywają jednolicie czarne, aksamitne włoski o delikatnym połysku, przez które w świetle wygląda jak polerowany węgiel. To jeden z najpiękniejszych i najbardziej pożądanych ptaszników na świecie.',
+    character:'Wyjątkowo łagodna, powolna i tolerancyjna wobec obecności człowieka w stopniu, który zaskakuje nawet doświadczonych hodowców. Dobrze znosi temperaturę pokojową. Rośnie wolno, ale samice mogą towarzyszyć hodowcy ponad 20 lat.',
+    care:[['Podłoże','Torf kokosowy, warstwa 5–7 cm'],['Wyposażenie','Kryjówka i naczynie na wodę'],['Wilgotność','Umiarkowana, regularne zraszanie'],['Temperatura','Pokojowa, bez specjalnego ogrzewania'],['Karmienie','Raz w tygodniu']],
+    forWhom:'Ptasznik, o którym marzą zarówno początkujący, jak i zaawansowani hodowcy. Aksamitna czerń, łagodny charakter i legendarny spokój. Jeśli masz mieć w życiu tylko jedną Grammostolę, niech to będzie pulchra.',
+    related:['brachypelma-hamorii','tliltocatl-albopilosus','phormictopus-dominican-purple']
+  },
+  'phormictopus-dominican-purple': {
+    name:'Phormictopus sp. „Dominican Purple”', sub:'<b>Fioletowy ptasznik z Dominikany</b> · w hobby także jako <i class="lat">P. cautus</i>', common:'', short:'Phormictopus sp.',
+    cat:'Ptaszniki', genus:'Phormictopus', level:'mid', levelText:'Dla średnio zaawansowanych', note:'Gatunek nie wymaga zaświadczenia o urodzeniu w hodowli (CITES).',
+    imgs:[['assets/p/phormictopus-dominican-purple-1.jpg','assets/p/phormictopus-dominican-purple-1-hd.jpg','na jasnym kamieniu'],['assets/p/phormictopus-dominican-purple-2.jpg','assets/p/phormictopus-dominican-purple-2-hd.jpg','widok z góry']],
+    gNote:'Zdjęcia poglądowe gatunku. Wygląd okazu zależy od wieku i płci.',
+    facts:[['i-ground','Naziemny'],['i-alert','Umiarkowany temperament'],['i-bolt','Szybki'],['i-pin','Dominikana']],
+    sheet:{origin:['Dominikana','wilgotne lasy tropikalne Hispanioli'], temp:['26–27°C','Stałe ciepło'], hum:['70%','Regularne zraszanie'], size:['7 cm','długości ciała'], group:['Naziemny','Polecany średnio zaawansowanym'], speed:['Szybki',3], venom:['Słaby',1], temper:['Umiarkowany',2]},
+    variants:[['L2','L',150,'last'],['L3','L',175,'last'],['2–2,5 cm','F',330,'last'],['3,5–4 cm','F',450,'out'],['2–2,5 cm','M',170,'out'],['3–3,5 cm','M',200,'last']],
+    tagline:'Dominikańska purpura',
+    about:'<i>Phormictopus</i> sp. „Dominican Purple” pochodzi z wilgotnych lasów tropikalnych Hispanioli. To forma o intensywnym, fioletowo-purpurowym połysku na ciemnym ciele. Masywna budowa, szerokie ciało i grube nogi to typowy <i>Phormictopus</i>, ale kolorystyka wyróżnia go wśród karaibskich ptaszników.',
+    character:'Szybki i temperamentny. Prowadzi naziemny tryb życia. Ma doskonały apetyt i dobre tempo wzrostu.',
+    care:[['Podłoże','Torf kokosowy, warstwa 7–10 cm'],['Wyposażenie','Kryjówka i duże naczynie na wodę'],['Wilgotność','Umiarkowana do wyższej, regularne zraszanie'],['Temperatura','26–27°C']],
+    forWhom:'Gatunek dla hodowcy, który zna już karaibskie ptaszniki. Połączenie gabarytów <i>Phormictopus</i> z jednym z najefektowniejszych kolorów w świecie ptaszników.',
+    related:['birupes-simoroxigorum','grammostola-pulchra','caribena-versicolor']
+  },
+  'birupes-simoroxigorum': {
+    name:'Birupes simoroxigorum', sub:'<b>Ptasznik o neonowo niebieskich nogach</b> · Borneo', common:'', short:'B. simoroxigorum',
+    cat:'Ptaszniki', genus:'Birupes', level:'pro', levelText:'Dla zaawansowanych hodowców', note:'Gatunek nie wymaga zaświadczenia o urodzeniu w hodowli (CITES).',
+    imgs:[['assets/p/birupes-simoroxigorum-1.jpg','assets/p/birupes-simoroxigorum-1-hd.jpg','na korze'],['assets/p/birupes-simoroxigorum-2.jpg','assets/p/birupes-simoroxigorum-2-hd.jpg','z bliska na korze'],['assets/p/birupes-simoroxigorum-3.jpg','assets/p/birupes-simoroxigorum-3-hd.jpg','na jasnym tle']],
+    gNote:'Zdjęcia poglądowe gatunku. Wygląd okazu zależy od wieku i płci.',
+    facts:[['i-burrow','Podziemny'],['i-alert','Defensywny'],['i-bolt','Szybki'],['i-pin','Borneo']],
+    sheet:{origin:['Malezja','Borneo, Sarawak'], temp:['24–28°C','Stałe ciepło'], hum:['70–80%','Regularne zraszanie, dobra wentylacja'], size:['6–7 cm','długości ciała samicy'], group:['Podziemny','Polecany zaawansowanym hodowcom'], speed:['Szybki',3], venom:['Silny',3], temper:['Defensywny',3,'gdy jest niepokojony']},
+    variants:[['L1','L',150,'low']],
+    tagline:'Neonowy błękit z Borneo',
+    about:'<i>Birupes simoroxigorum</i> został opisany naukowo dopiero w 2019 roku i od razu podbił serca hodowców na całym świecie. Neonowo niebieskie nogi kontrastują z ciemnym, aksamitnym ciałem, a kolor jest tak intensywny, że wygląda niemal sztucznie. W naturze żyje w lasach deszczowych Sarawaku na Borneo, gdzie kopie nory w wilgotnym podłożu, choć potrafi też wspinać się po otoczeniu.',
+    character:'Szybki i zdecydowany. Nie lubi być niepokojony i potrafi błyskawicznie zniknąć w norze. Nie jest agresywny bez powodu, ale wymaga szacunku i doświadczenia. Wokół wejścia do nory buduje gęste konstrukcje z pajęczyny.',
+    care:[['Podłoże','Wilgotne, co najmniej 10 cm mieszanki włókna kokosowego z ziemią, żeby mógł wykopać norę'],['Wyposażenie','Pionowe elementy, np. kora dębu korkowego lub gałęzie, i naczynie na wodę'],['Wilgotność','Wyższa, regularne zraszanie i dobra wentylacja'],['Temperatura','24–28°C']],
+    forWhom:'Jeden z najpiękniejszych ptaszników opisanych w ostatnich latach i prawdziwy klejnot kolekcjonerski. Gatunek dla doświadczonego hodowcy. Neonowy błękit nóg trzeba zobaczyć na żywo, bo żadne zdjęcie nie oddaje go w pełni.',
+    related:['phormictopus-dominican-purple','typhochlaena-seladonia','platythomisus-octomaculatus']
+  },
+  'typhochlaena-seladonia': {
+    name:'Typhochlaena seladonia', sub:'<b>Nadrzewny ptasznik z brazylijskiego lasu atlantyckiego</b>', common:'', short:'T. seladonia',
+    cat:'Ptaszniki', genus:'Typhochlaena', level:'pro', levelText:'Dla doświadczonych hodowców', note:'Gatunek nie wymaga zaświadczenia o urodzeniu w hodowli (CITES).',
+    imgs:[['assets/p/typhochlaena-seladonia-1.jpg','assets/p/typhochlaena-seladonia-1-hd.jpg','na korze'],['assets/p/typhochlaena-seladonia-2.jpg','assets/p/typhochlaena-seladonia-2-hd.jpg','z bliska'],['assets/p/typhochlaena-seladonia-3.jpg','assets/p/typhochlaena-seladonia-3-hd.jpg','na jasnym tle']],
+    gNote:'Zdjęcia poglądowe gatunku. Wygląd okazu zależy od wieku i płci.',
+    facts:[['i-tree','Nadrzewny'],['i-leaf','Spokojny'],['i-bolt','Umiarkowanie szybki'],['i-pin','Brazylia']],
+    sheet:{origin:['Brazylia','las atlantycki'], temp:['25–28°C','Stałe ciepło'], hum:['80%','Regularne zraszanie'], size:['2,5 cm','długości ciała'], group:['Nadrzewny','Polecany doświadczonym hodowcom'], speed:['Umiarkowanie szybki',2], venom:['Słaby',1], temper:['Spokojny',1]},
+    variants:[['L1','L',350,'out']],
+    tagline:'Ptasznik-klejnot',
+    about:'<i>Typhochlaena seladonia</i> pochodzi z brazylijskiego lasu atlantyckiego, jednego z najbardziej zagrożonych biomów na świecie. To ptasznik, który łamie wszystkie reguły: jest malutki, nadrzewny i buduje na korze drzew miniaturowe klapowe schronienia. Zielone, czerwone i kremowe znaczenia tworzą wzór przypominający mozaikę albo witraż.',
+    character:'Prowadzi nadrzewny tryb życia, ale zamiast szybkości stawia na kamuflaż i klapowe schronienie. Jest spokojny i delikatny. Miniaturowe rozmiary wymagają odpowiednio małego pokarmu.',
+    care:[['Terrarium','Pionowe, z kawałkami kory, na których zbuduje klapowe schronienie'],['Pojemnik','Mały, a obsługa delikatna'],['Wilgotność','Wyższa, regularne zraszanie'],['Karmienie','Odpowiednio mały pokarm']],
+    forWhom:'Jeden z najrzadszych i najpiękniejszych ptaszników na Ziemi. Gatunek dla doświadczonego hodowcy, który szuka czegoś naprawdę wyjątkowego.',
+    related:['caribena-versicolor','birupes-simoroxigorum','platythomisus-octomaculatus']
+  },
+  'platythomisus-octomaculatus': {
+    name:'Pająk Pikachu', sub:'<i class="lat">Platythomisus octomaculatus</i> · samica L6/7', common:'', short:'Pająk Pikachu',
+    cat:'Pająki', genus:'Platythomisus', level:'mid', levelText:'Dla średnio zaawansowanych',
+    imgs:[['assets/p/platythomisus-octomaculatus-1.jpg','assets/p/platythomisus-octomaculatus-1-hd.jpg','na liściu']],
+    gNote:'Zdjęcie poglądowe. Samice są większe i bardziej kolorowe niż samce.',
+    facts:[['i-tree','Ukośnik (Thomisidae)'],['i-leaf','Spokojny'],['i-eye','Łowca z zasadzki'],['i-pin','Azja Płd.-Wsch.']],
+    sheet:{origin:['Azja Płd.-Wsch.','gatunek tropikalny'], temp:['24–28°C','Wymaga stałego ciepła'], hum:['Umiarkowana','do wyższej, lekkie zraszanie co 1–2 dni'], size:['20–25 mm','samice, samce są znacznie mniejsze'], group:['Ukośnik','Łowca z zasadzki na liściach'], speed:['Zwykle nieruchomy',0,'bardzo szybki chwyt'], venom:['Niegroźny',1,'dla człowieka'], temper:['Spokojny',1,'pająk do obserwacji']},
+    variants:[['Samica L6/7','O',250,'low']],
+    tagline:'Pająk, którego się nie spodziewasz',
+    about:'<i>Platythomisus octomaculatus</i> to pająk z rodziny ukośników (Thomisidae), zupełnie inna bajka niż skakuny czy ptaszniki. Nazwa „octomaculatus” znaczy dosłownie „ośmioplamkowy” i dobrze oddaje jego wygląd: jaskrawożółte ciało z ośmioma czarnymi kropkami. Ciało jest szerokie i spłaszczone, a odnóża rozłożone na boki, gotowe do chwytania ofiary.',
+    character:'To nie jest pająk, który goni ofiarę. Siedzi nieruchomo na liściu lub kwiecie, wtopiony w otoczenie, i czeka, aż owad podleci wystarczająco blisko. Jeden szybki ruch i po sprawie.',
+    care:[['Terrarium','Pionowe, z dobrą wentylacją, sztucznymi roślinami o dużych liściach i gałązkami'],['Temperatura','24–28°C'],['Wilgotność','Umiarkowana do wyższej. Lekkie spryskiwanie ścianek co 1–2 dni, podłoże wilgotne, ale nie mokre'],['Karmienie','Muszki, świerszcze i małe muchy co 3–4 dni. Je rzadziej niż skakuny, bo ma wolniejszy metabolizm'],['Trudność','Średnia. Wymaga stabilnych warunków tropikalnych i trochę cierpliwości']],
+    forWhom:'Dla osób, które szukają czegoś wizualnie wyjątkowego: kolorów jak z lasu deszczowego i zachowania jak z filmu przyrodniczego. Jeśli masz już skakuny i ptaszniki i szukasz czegoś zupełnie innego, to jest ten pająk.',
+    related:['typhochlaena-seladonia','birupes-simoroxigorum','caribena-versicolor']
+  }
+};
+const DEFAULT = 'brachypelma-hamorii';
+const {t, money, num, attr, strip} = I18N;
+const levels = {easy:['','Dla początkujących'], mid:['low','Średnio zaawansowany'], pro:['last','Dla zaawansowanych']};
+const stockTxt = {high:'Duża ilość (ponad 20 szt.)', mid:'Średnia ilość (10–20 szt.)', low:'Mała ilość (5–10 szt.)', last:'Na wyczerpaniu (poniżej 5 szt.)', out:'Chwilowo brak'};
+const groupInfo = {L:['Młode','płeć nieustalona',''], F:['Samice ♀','długość ciała (DC)','adult'], M:['Samce ♂','długość ciała (DC)','adult']};
+/* tekst z danych: tłumaczony, gdy ma słowa; same liczby (L3, 20–26°C) dostają tylko format liczb */
+const T = s => (s == null || s === '') ? s : /\p{L}{2,}/u.test(strip(s)) ? t(s) : num(s);
+/* nazwy łacińskie zostają, tłumaczy się tylko „Pająk Pikachu” */
+const nameOf = p => p.name === 'Pająk Pikachu' ? t(p.name) : p.name;
+const shortOf = p => p.short === 'Pająk Pikachu' ? t(p.short) : p.short;
+const fullLabel = v => v[1] === 'L' ? t('{size} · młode', {size:T(v[0])})
+  : v[1] === 'F' ? t('♀ samica {size} DC', {size:T(v[0])})
+  : v[1] === 'M' ? t('♂ samiec {size} DC', {size:T(v[0])}) : T(v[0]);
+const $ = id => document.getElementById(id);
+const fromPrice = p => { const ok = p.variants.filter(v => v[3] !== 'out'); const list = ok.length ? ok : p.variants; return Math.min(...list.map(v => v[2])); };
+
+let cur, sel, idx = 0, shown = null;
+
+/* ---------- koszyk ---------- */
+let cart = 0, tt;
+function toast(msg, add){
+  if(add){ cart++; $('cartCount').textContent = cart; $('cartCount').classList.add('on'); }
+  $('toastText').textContent = strip(msg); $('toast').classList.add('on');
+  clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), 2600);
+}
+
+/* ---------- render ---------- */
+function render(slug){
+  if(!P[slug]) slug = DEFAULT;
+  const fresh = slug !== shown; shown = slug;
+  cur = P[slug];
+  const name = nameOf(cur);
+  document.title = `${strip(name)} · ArgiopeTerra`;
+  $('crumbs').setAttribute('aria-label', t('Okruszki'));
+  $('crumbs').innerHTML = `<a href="index.html">${t('Strona główna')}</a><span>›</span><a href="index.html#kategorie">${t('Zwierzęta')}</a><span>›</span><a href="index.html#kategorie">${t(cur.cat)}</a><span>›</span><a href="index.html#polecane"><i class="lat">${cur.genus}</i></a><span>›</span><b>${name}</b>`;
+
+  const lv = levels[cur.level];
+  $('badges').innerHTML = `<span class="badge"><span class="dot ${lv[0]}"></span>${t(cur.levelText)}</span>` + (cur.cites ? `<span class="badge gold"><svg><use href="#i-doc"/></svg>${t('CITES: zaświadczenie w komplecie')}</span>` : '');
+  $('pName').textContent = strip(name);
+  $('pSub').innerHTML = t(cur.sub);
+  $('facts').innerHTML = cur.facts.map(f => `<li><svg><use href="#${f[0]}"/></svg>${t(f[1])}</li>`).join('');
+
+  const single = cur.variants.length === 1;
+  $('picker').hidden = single; $('single').hidden = !single;
+  if(single){
+    const v = cur.variants[0];
+    $('single').innerHTML = `<span class="dot ${v[3]}"></span><span>${t('Dostępny okaz:')} <b>${fullLabel(v)}</b></span>`;
+    $('groups').innerHTML = '';
+  } else {
+    const groups = ['L','F','M'].filter(g => cur.variants.some(v => v[1] === g));
+    $('groups').innerHTML = groups.map(g => `
+      <div class="vgroup ${groupInfo[g][2]}">
+        <h3>${t(groupInfo[g][0])} <span>${t(groupInfo[g][1])}</span></h3>
+        <div class="vopts">${cur.variants.map((v, i) => v[1] !== g ? '' : `
+          <button class="vopt ${v[3] === 'out' ? 'out' : ''}" role="radio" aria-checked="false" data-i="${i}" aria-label="${attr(`${fullLabel(v)}, ${money(v[2], 2)}, ${t(stockTxt[v[3]])}`)}">
+            <span class="l">${T(v[0])}</span><span class="p">${money(v[2], 0)}</span><span class="dot ${v[3]}"></span>
+          </button>`).join('')}</div>
+      </div>`).join('');
+    document.querySelectorAll('.vopt').forEach(b => b.addEventListener('click', () => select(+b.dataset.i)));
+  }
+  $('shipCites').hidden = !cur.cites;
+  const firstOk = cur.variants.findIndex(v => v[3] !== 'out' && v[2] === fromPrice(cur));
+  select(firstOk >= 0 ? firstOk : 0);
+
+  idx = 0;
+  const alt = s => attr(`${strip(name)}, ${T(s[2])}`);
+  $('track').innerHTML = cur.imgs.map((s, i) => `<div class="slide"><img src="${s[0]}" alt="${alt(s)}" ${i ? 'loading="lazy"' : ''}></div>`).join('');
+  const thumbs = cur.imgs.map((s, i) => `<button class="thumb" data-i="${i}" aria-label="${attr(t('Zdjęcie {n} z {total}', {n: i + 1, total: cur.imgs.length}))}"><img src="${s[0]}" alt=""></button>`).join('');
+  $('thumbs').innerHTML = cur.imgs.length > 1 ? thumbs : '';
+  $('lbThumbs').innerHTML = cur.imgs.length > 1 ? thumbs : '';
+  document.querySelectorAll('.thumb').forEach(b => b.addEventListener('click', () => go(+b.dataset.i)));
+  $('gNote').textContent = t(cur.gNote);
+  $('lbTitle').textContent = strip(name);
+  go(0);
+
+  const s = cur.sheet;
+  const meter = (lvl, a, b) => lvl ? `<div class="meter" aria-hidden="true">${[1,2,3].map(n => `<i class="${n <= lvl ? 'on' : ''}"></i>`).join('')}</div><div class="meter-ends"><span>${t(a)}</span><span>${t(b)}</span></div>` : '';
+  const cell = (icon, k, b, v, extra = '') => `<div class="cell"><span class="k"><svg><use href="#${icon}"/></svg>${t(k)}</span><b>${T(b)}</b>${v ? `<span class="v">${T(v)}</span>` : ''}${extra}</div>`;
+  $('sheet').innerHTML =
+    cell('i-pin', 'Występowanie', s.origin[0], s.origin[1]) +
+    cell('i-thermo', 'Temperatura', s.temp[0], s.temp[1]) +
+    cell('i-drop', 'Wilgotność', s.hum[0], s.hum[1]) +
+    cell('i-ruler', 'Wielkość docelowa', s.size[0], s.size[1]) +
+    cell(cur.facts[0][0], 'Tryb życia', s.group[0], s.group[1]) +
+    cell('i-bolt', 'Szybkość', s.speed[0], s.speed[2] || '', meter(s.speed[1], 'powolny', 'szybki')) +
+    cell('i-venom', 'Siła jadu', s.venom[0], s.venom[2] || '', meter(s.venom[1], 'słaby', 'silny')) +
+    cell('i-leaf', 'Temperament', s.temper[0], s.temper[2] || '', meter(s.temper[1], 'łagodny', 'obronny'));
+  $('noteBox').innerHTML = cur.cites
+    ? `<div class="note gold"><svg><use href="#i-doc"/></svg><div><b>${t('Gatunek z listy CITES')}</b><p>${t(cur.cites)}</p></div></div>`
+    : cur.note ? `<div class="note"><svg><use href="#i-info"/></svg><div><b>${t('Dokumenty')}</b><p>${t(cur.note)}</p></div></div>` : '';
+
+  $('prose').innerHTML = `
+    <span class="eyebrow">${t('Opis')}</span>
+    <h2>${t(cur.tagline)}</h2>
+    <p>${t(cur.about)}</p>
+    <h3>${t('Charakter')}</h3><p>${t(cur.character)}</p>
+    <h3>${t('Terrarium i opieka')}</h3>
+    <ul class="care">${cur.care.map(c => `<li><b>${t(c[0])}</b><span>${T(c[1])}</span></li>`).join('')}</ul>
+    <h3>${t('Dla kogo')}</h3><p>${t(cur.forWhom)}</p>`;
+
+  $('rel').innerHTML = cur.related.map(r => {
+    const p = P[r], out = p.variants.every(v => v[3] === 'out'), lv2 = levels[p.level];
+    const title = p.common ? t(p.common) : nameOf(p);
+    const second = p.common ? `<i class="lat">${p.name}</i>` : (p.name === 'Pająk Pikachu' ? '<i class="lat">Platythomisus octomaculatus</i>' : strip(t(p.sub)));
+    return `<a class="card" href="produkt.html#${r}"><div class="im"><img src="${p.imgs[0][0]}" alt="" loading="lazy">${out ? `<span class="tag">${t('Chwilowo brak')}</span>` : ''}</div>
+      <div class="bd"><h3>${title}</h3><span class="lat" style="font-style:normal">${second}</span><span class="lvl"><span class="dot ${lv2[0]}"></span>${t(lv2[1])}</span>
+      <div class="pr">${p.variants.length > 1 ? `<small>${t('od')} </small>` : ''}${money(fromPrice(p), 2)}</div></div></a>`;
+  }).join('') + `<a class="all" href="index.html#polecane"><b>${t('Wszystkie zwierzęta w sklepie')}</b><span>${t('Wróć do listy')}</span></a>`;
+
+  const multi = new Set(cur.variants.map(v => v[1])).size > 1;
+  const faq = [];
+  if(multi) faq.push(['Jaką wielkość wybrać?', 'Młode (L1, L2…) są najtańsze i pozwalają obserwować cały rozwój, ale ich płci nie da się jeszcze ustalić. Podrośnięte okazy z podaną płcią i długością ciała (DC) kosztują więcej, za to wiesz, kogo kupujesz. Samce żyją znacznie krócej niż samice.']);
+  faq.push(['Jak wysyłacie żywe pająki?', 'Kurierem Pocztex, w usłudze transportu żywych zwierząt. To jedyny przewoźnik w Polsce, który ją oferuje. Pająk jedzie w termoopakowaniu, a zimą z heatpackiem. Wysyłamy tylko w sprzyjających warunkach i na bieżąco sprawdzamy prognozy pogody.']);
+  faq.push(['Co, jeśli pająk dotrze w złym stanie?', 'Każde zwierzę obejmuje gwarancja żywej dostawy. Sposób zgłoszenia opisuje regulamin sklepu.']);
+  if(cur.cites) faq.push(['Czy dostanę dokumenty CITES?', 'Tak. Do każdego pająka z tego rodzaju dołączamy, oprócz paragonu, zaświadczenie o urodzeniu w hodowli.']);
+  else if(cur.note) faq.push(['Czy ten gatunek wymaga dokumentów CITES?', 'Nie. Ten gatunek nie jest objęty konwencją CITES, więc nie potrzebuje zaświadczenia o urodzeniu w hodowli.']);
+  faq.push(['Wysyłacie za granicę?', 'Tak, do krajów Unii Europejskiej. Żywe zwierzęta wysyłamy wyłącznie kurierem ekspresowym z gwarancją żywej dostawy (UPS Express lub FedEx Priority). Koszt zobaczysz w koszyku po wybraniu kraju.']);
+  $('faqList').innerHTML = faq.map((q, i) => `<details ${i ? '' : 'open'}><summary>${t(q[0])}<svg><use href="#i-plus"/></svg></summary><p>${t(q[1])}</p></details>`).join('');
+
+  if(fresh){
+    document.querySelectorAll('.plus').forEach(b => { b.classList.remove('done'); b.innerHTML = '<svg><use href="#i-plus"/></svg>'; });
+    $('fav').setAttribute('aria-pressed', 'false');
+  }
+}
+
+function select(i){
+  sel = cur.variants[i];
+  document.querySelectorAll('.vopt').forEach(b => b.setAttribute('aria-checked', String(+b.dataset.i === i)));
+  const out = sel[3] === 'out', label = fullLabel(sel);
+  $('price').textContent = money(sel[2], 2);
+  $('priceLabel').textContent = t('Cena · {variant}', {variant: label});
+  $('stock').innerHTML = `<span class="dot ${sel[3]}"></span><span>${t(stockTxt[sel[3]])}</span>`;
+  $('chosen').innerHTML = cur.variants.length > 1 ? t('Wybrano: {variant}', {variant: `<b>${label}</b>`}) : '';
+  $('buyBtn').className = 'btn ' + (out ? 'btn-line' : 'btn-gold');
+  $('buyBtn').innerHTML = out ? `<svg><use href="#i-bell"/></svg><span>${t('Powiadom, gdy wróci')}</span>` : `<svg><use href="#i-bag"/></svg><span>${t('Do koszyka')}</span>`;
+  $('mbPrice').textContent = money(sel[2], 2); $('mbVar').textContent = label;
+  $('mbBuy').textContent = out ? t('Powiadom mnie') : t('Do koszyka');
+  $('mbBuy').className = 'btn ' + (out ? 'btn-line' : 'btn-gold');
+}
+
+/* ---------- akcje ---------- */
+$('legendBtn').addEventListener('click', e => { const l = $('legend'); l.hidden = !l.hidden; e.currentTarget.setAttribute('aria-expanded', String(!l.hidden)); });
+const qty = $('qty');
+$('qMinus').addEventListener('click', () => qty.value = Math.max(1, +qty.value - 1));
+$('qPlus').addEventListener('click', () => qty.value = Math.min(20, +qty.value + 1));
+function buy(){
+  const what = `${shortOf(cur)}, ${fullLabel(sel)}`;
+  if(sel[3] === 'out'){ toast(t('Damy znać, gdy wróci: {name}', {name: what})); return; }
+  toast(t('Dodano do koszyka: {name}', {name: `${what} × ${qty.value}`}), true);
+}
+$('buyBtn').addEventListener('click', buy);
+$('mbBuy').addEventListener('click', buy);
+$('fav').addEventListener('click', e => { const b = e.currentTarget; b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); });
+document.querySelectorAll('.plus').forEach(b => b.addEventListener('click', () => {
+  if(b.classList.contains('done')) return;
+  toast(t('Dodano do koszyka: {name}', {name: t(b.dataset.x)}), true); b.classList.add('done'); b.innerHTML = '<svg><use href="#i-check"/></svg>';
+}));
+$('addAll').addEventListener('click', () => {
+  document.querySelectorAll('.plus:not(.done)').forEach(b => { b.classList.add('done'); b.innerHTML = '<svg><use href="#i-check"/></svg>'; });
+  toast(t('Dodano do koszyka 4 akcesoria za 43,50 zł'), true);
+});
+
+/* ---------- galeria ---------- */
+const stage = $('stage'), track = $('track');
+function go(i){
+  const n = cur.imgs.length;
+  idx = Math.max(0, Math.min(n - 1, i));
+  track.style.transform = `translateX(${-idx * 100}%)`;
+  $('gCount').textContent = `${idx + 1} / ${n}`;
+  $('gPrev').disabled = idx === 0; $('gNext').disabled = idx === n - 1;
+  document.querySelectorAll('.thumb').forEach(b => b.setAttribute('aria-current', String(+b.dataset.i === idx)));
+  if(lbOpen) showLb();
+}
+$('gPrev').addEventListener('click', () => go(idx - 1));
+$('gNext').addEventListener('click', () => go(idx + 1));
+$('gZoom').addEventListener('click', () => openLb());
+stage.addEventListener('keydown', e => {
+  if(e.key === 'ArrowRight'){ go(idx + 1); e.preventDefault(); }
+  if(e.key === 'ArrowLeft'){ go(idx - 1); e.preventDefault(); }
+  if(e.key === 'Enter'){ openLb(); }
+});
+let sx = null, dx = 0;
+stage.addEventListener('pointerdown', e => {
+  if(e.target.closest('button')) return;
+  sx = e.clientX; dx = 0; track.style.transition = 'none'; stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove', e => {
+  if(sx === null) return;
+  dx = e.clientX - sx;
+  const n = cur.imgs.length, edge = (idx === 0 && dx > 0) || (idx === n - 1 && dx < 0);
+  track.style.transform = `translateX(calc(${-idx * 100}% + ${edge ? dx / 3 : dx}px))`;
+});
+stage.addEventListener('pointerup', () => {
+  if(sx === null) return;
+  track.style.transition = '';
+  const moved = Math.abs(dx); sx = null;
+  if(moved > 50) go(idx + (dx < 0 ? 1 : -1)); else { go(idx); if(moved < 6) openLb(); }
+});
+stage.addEventListener('pointercancel', () => { sx = null; track.style.transition = ''; go(idx); });
+
+/* ---------- powiększenie ---------- */
+const lb = $('lb'), lbStage = $('lbStage'), lbImg = $('lbImg');
+let lbOpen = false, lastFocus = null;
+function showLb(){
+  lbStage.classList.remove('zoomed');
+  lbImg.src = cur.imgs[idx][1]; lbImg.alt = `${strip(nameOf(cur))}, ${strip(T(cur.imgs[idx][2]))}`;
+  $('lbCount').textContent = `${idx + 1} / ${cur.imgs.length}`;
+  $('lbPrev').disabled = idx === 0; $('lbNext').disabled = idx === cur.imgs.length - 1;
+}
+function openLb(){ lbOpen = true; lastFocus = document.activeElement; showLb(); lb.classList.add('open'); lb.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; $('lbClose').focus(); }
+function closeLb(){ lbOpen = false; lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; if(lastFocus) lastFocus.focus(); }
+$('lbClose').addEventListener('click', closeLb);
+$('lbPrev').addEventListener('click', () => go(idx - 1));
+$('lbNext').addEventListener('click', () => go(idx + 1));
+function origin(e){
+  const r = lbStage.getBoundingClientRect();
+  const x = (e.clientX - r.left - lbImg.offsetLeft) / lbImg.offsetWidth * 100;
+  const y = (e.clientY - r.top - lbImg.offsetTop) / lbImg.offsetHeight * 100;
+  lbImg.style.transformOrigin = `${Math.max(0, Math.min(100, x))}% ${Math.max(0, Math.min(100, y))}%`;
+}
+lbImg.addEventListener('click', e => { origin(e); lbStage.classList.toggle('zoomed'); });
+lbStage.addEventListener('pointermove', e => { if(lbStage.classList.contains('zoomed')) origin(e); });
+let lsx = null;
+lbStage.addEventListener('pointerdown', e => { if(!lbStage.classList.contains('zoomed')) lsx = e.clientX; });
+lbStage.addEventListener('pointerup', e => { if(lsx === null) return; const d = e.clientX - lsx; lsx = null; if(Math.abs(d) > 60) go(idx + (d < 0 ? 1 : -1)); });
+lbStage.addEventListener('click', e => { if(e.target === lbStage) closeLb(); });
+document.addEventListener('keydown', e => {
+  if(!lbOpen) return;
+  if(e.key === 'Escape') closeLb();
+  if(e.key === 'ArrowRight') go(idx + 1);
+  if(e.key === 'ArrowLeft') go(idx - 1);
+  if(e.key === 'Tab'){
+    const f = [...lb.querySelectorAll('button:not([disabled])')]; const first = f[0], last = f[f.length - 1];
+    if(e.shiftKey && document.activeElement === first){ last.focus(); e.preventDefault(); }
+    else if(!e.shiftKey && document.activeElement === last){ first.focus(); e.preventDefault(); }
+  }
+});
+
+/* ---------- pasek zakupu na telefonie ---------- */
+new IntersectionObserver(([en]) => $('mbar').classList.toggle('on', !en.isIntersecting && en.boundingClientRect.top < 0)).observe($('buyBtn'));
+
+/* ---------- start, przełączanie gatunków (adres #nazwa-gatunku) i zmiana języka ---------- */
+const slugNow = () => decodeURIComponent(location.hash.slice(1)) || DEFAULT;
+render(slugNow());
+window.addEventListener('hashchange', () => { if(lbOpen) closeLb(); render(slugNow()); window.scrollTo({top:0}); });
+I18N.on(() => { const si = cur.variants.indexOf(sel), gi = idx; render(slugNow()); select(si); go(gi); });
+</script>
+</body>
+</html>
