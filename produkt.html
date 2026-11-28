@@ -1271,10 +1271,11 @@ I18N.on(() => { const si = cur.variants.indexOf(sel), gi = idx; render(slugNow()
       log.scrollTop = last ? log.scrollTop + last.getBoundingClientRect().top - log.getBoundingClientRect().top - 10 : 0;
     }
     function flush(){ if(!pending) return; clearTimeout(pending.timer); const p = pending; pending = null; msgs.pop(); msgs.push(p.make()); react(p.mood); }
-    function reply(make, mood){
+    /* delay: jak długo widać „pisze…” (np. dłużej, gdy maskotka akurat je) */
+    function reply(make, mood, delay){
       flush();
       msgs.push({who:'bot', kind:'typing'}); render(); react('typing');
-      pending = {make, mood, timer: setTimeout(() => { pending = null; msgs.pop(); msgs.push(make()); render(); react(mood); }, reduced() ? 120 : 560)};
+      pending = {make, mood, timer: setTimeout(() => { pending = null; msgs.pop(); msgs.push(make()); render(); react(mood); }, reduced() ? 120 : delay || 560)};
     }
     const nextIds = id => chipIds().filter(x => x !== id && !asked.has(x)).slice(0, 3);
     function ask(id){
@@ -1296,7 +1297,7 @@ I18N.on(() => { const si = cur.variants.indexOf(sel), gi = idx; render(slugNow()
       } else reply(() => ({who:'bot', kind:'none'}), 'none');
     }
     function human(){ flush(); msgs.push({who:'me', pl: cfg.humanLabel}); reply(() => ({who:'bot', kind:'human'}), 'found'); }
-    function say(pl, mood){ flush(); reply(() => ({who:'bot', kind:'text', pl}), mood); }
+    function say(pl, mood, delay){ flush(); reply(() => ({who:'bot', kind:'text', pl}), mood, delay); }
 
     /* ---------- okno ---------- */
     function labels(){
