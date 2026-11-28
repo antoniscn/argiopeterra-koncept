@@ -1234,7 +1234,7 @@ I18N.on(() => { const si = cur.variants.indexOf(sel), gi = idx; render(slugNow()
     const linkHTML = l => !l ? '' : l.scroll
       ? `<a class="qa-link" href="#" data-scroll="${l.scroll}">${t(l.label)} →</a>`
       : `<a class="qa-link" href="${l.href}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ''}>${t(l.label)} →</a>`;
-    function bubble(m){
+    function bubble(m, last){
       if(m.who === 'me') return `<div class="qa-msg me">${esc(m.id ? strip(t(byId(m.id) ? byId(m.id).q : m.id)) : m.pl ? strip(t(m.pl)) : m.text)}</div>`;
       if(m.kind === 'typing') return `<div class="qa-msg bot"><span class="qa-typing" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
       let body = '';
@@ -1242,12 +1242,12 @@ I18N.on(() => { const si = cur.variants.indexOf(sel), gi = idx; render(slugNow()
       else if(m.kind === 'a'){ const e = byId(m.id); body = e ? `<p>${answer(e)}</p>${linkHTML(e.link)}${chips(m.related.filter(byId), cfg.moreTitle)}` : ''; }
       else if(m.kind === 'none') body = `<p>${t(cfg.noMatch)}</p>${chips(chipIds().slice(0, 4))}<button type="button" class="qa-chip qa-chip-human">${t(cfg.humanLabel)}</button>`;
       else if(m.kind === 'human') body = cfg.human();
-      else if(m.kind === 'text') body = `<p>${typeof m.pl === 'function' ? m.pl() : t(m.pl)}</p>`;
+      else if(m.kind === 'text') body = `<p>${typeof m.pl === 'function' ? m.pl(last) : t(m.pl)}</p>`;
       return body ? `<div class="qa-msg bot">${body}</div>` : '';
     }
     /* po każdej zmianie widać ostatnie pytanie i początek odpowiedzi (a przy powitaniu — górę rozmowy) */
     function render(){
-      log.innerHTML = msgs.map(bubble).join('');
+      log.innerHTML = msgs.map((m, i) => bubble(m, i === msgs.length - 1)).join('');
       const mine = log.querySelectorAll('.qa-msg.me'), last = mine[mine.length - 1];
       log.scrollTop = last ? log.scrollTop + last.getBoundingClientRect().top - log.getBoundingClientRect().top - 10 : 0;
     }
