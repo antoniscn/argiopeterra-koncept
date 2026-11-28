@@ -419,6 +419,7 @@
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
+<script>window.I18N_V = "de9c929b18";</script>
 </head>
 <body>
 <a class="skip" href="#tresc">Przejdź do treści</a>
@@ -927,7 +928,8 @@
   async function load(code){
     if(code === 'pl' || cache[code]) return true;
     try {
-      const r = await fetch(`i18n/${code}.json`);
+      /* I18N_V (wersja www) wymusza pobranie nowego słownika po aktualizacji strony */
+      const r = await fetch(`i18n/${code}.json${window.I18N_V ? '?v=' + window.I18N_V : ''}`);
       if(!r.ok) throw new Error('HTTP ' + r.status);
       cache[code] = await r.json();
       return true;
@@ -1174,16 +1176,20 @@
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l')
     .replace(/<[^>]+>/g, ' ').replace(/&[a-z]+;/g, ' ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  /* słowa, które nic nie mówią o temacie pytania (w językach strony) */
-  const STOP = new Set(('jak czy ile dla jest sie się nie tak też moge mogę mozna można jaki jaka jakie kiedy gdzie '
-    + 'the and for you can how what are does with your from have this that when where which '
-    + 'wie was ist und der die das mit für ich kann gibt wann wo welche euch ihr '
-    + 'jak jsou jaký jaká jaké kdy kde mohu muzu můžu '
-    + 'як чи для що коли можна який яка які ваш '
-    + 'que por con los las una para como cuando donde puedo '
-    + 'les des une est pour avec vous qui quand comment quel quelle peut '
-    + 'che per con una come sono dei del quando dove posso').split(' ').map(fold));
-  const words = s => fold(s).split(' ').filter(w => w.length >= 3 && !STOP.has(w));
+  /* słowa, które nic nie mówią o temacie pytania — osobno dla każdego języka (włoskie „come” to „jak”, hiszpańskie — „je”) */
+  const STOPS = {
+    pl:'jak czy ile dla jest sie się nie tak też moge mogę mozna można jaki jaka jakie kiedy gdzie',
+    en:'the and for you can how what are does with your from have this that when where which much many get they them their there will would could should any',
+    de:'wie was ist und der die das mit für ich kann gibt wann welche euch ihr viel',
+    cs:'jak jsou jaký jaká jaké kdy kde mohu můžu kolik',
+    uk:'як чи для що коли можна який яка які ваш скільки',
+    es:'que por con los las una para como cuando donde puedo cuanto cuanta cuantos cuantas',
+    fr:'les des une est pour avec vous qui quand comment quel quelle peut combien',
+    it:'che per con una come sono dei del quando dove posso quanto quanta quanti quante',
+  };
+  const stopCache = {};
+  const stop = () => { const l = window.I18N ? I18N.lang : 'pl'; return stopCache[l] || (stopCache[l] = new Set((STOPS[l] || STOPS.pl).split(' ').map(fold))); };
+  const words = s => { const st = stop(); return fold(s).split(' ').filter(w => w.length >= 3 && !st.has(w)); };
   /* to samo słowo w innej odmianie: wspólny początek (5 liter), krótsze słowo jako początek dłuższego */
   const same = (a, b) => { const x = a.slice(0, 5), y = b.slice(0, 5); return x === y || (x.length < 5 && y.startsWith(x)) || (y.length < 5 && x.startsWith(y)); };
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1219,7 +1225,7 @@
       const q = words(text);
       if(!q.length) return [];
       return entries().map(e => {
-        const k = words(t(e.keys || '')), qq = words(t(e.q) + ' ' + t(e.chip || '')), a = words(strip(answer(e)));
+        const k = words(t(e.keys || '')), qq = words(t(e.q) + ' ' + t(e.chip || '')), a = words(strip(answer(e)) + ' ' + (e.link ? t(e.link.label) : ''));
         let s = 0;
         for(const w of q){
           if(k.some(x => same(w, x))) s += 3;
@@ -1236,14 +1242,14 @@
       ? `<a class="qa-link" href="#" data-scroll="${l.scroll}">${t(l.label)} →</a>`
       : `<a class="qa-link" href="${l.href}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ''}>${t(l.label)} →</a>`;
     function bubble(m){
-      if(m.who === 'me') return `<div class="qa-msg me">${m.id ? esc(strip(t(byId(m.id) ? byId(m.id).q : m.id))) : esc(m.text)}</div>`;
+      if(m.who === 'me') return `<div class="qa-msg me">${esc(m.id ? strip(t(byId(m.id) ? byId(m.id).q : m.id)) : m.pl ? strip(t(m.pl)) : m.text)}</div>`;
       if(m.kind === 'typing') return `<div class="qa-msg bot"><span class="qa-typing" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
       let body = '';
       if(m.kind === 'greet') body = `<p>${typeof cfg.greeting === 'function' ? cfg.greeting() : t(cfg.greeting)}</p>${chips(chipIds(), cfg.chipsTitle)}`;
       else if(m.kind === 'a'){ const e = byId(m.id); body = e ? `<p>${answer(e)}</p>${linkHTML(e.link)}${chips(m.related.filter(byId), cfg.moreTitle)}` : ''; }
       else if(m.kind === 'none') body = `<p>${t(cfg.noMatch)}</p>${chips(chipIds().slice(0, 4))}<button type="button" class="qa-chip qa-chip-human">${t(cfg.humanLabel)}</button>`;
       else if(m.kind === 'human') body = cfg.human();
-      else if(m.kind === 'text') body = `<p>${t(m.pl)}</p>`;
+      else if(m.kind === 'text') body = `<p>${typeof m.pl === 'function' ? m.pl() : t(m.pl)}</p>`;
       return body ? `<div class="qa-msg bot">${body}</div>` : '';
     }
     /* po każdej zmianie widać ostatnie pytanie i początek odpowiedzi (a przy powitaniu — górę rozmowy) */
@@ -1277,7 +1283,7 @@
         reply(() => { asked.add(id); return {who:'bot', kind:'a', id, related: also.length ? also : nextIds(id)}; }, 'found');
       } else reply(() => ({who:'bot', kind:'none'}), 'none');
     }
-    function human(){ flush(); msgs.push({who:'me', text: strip(t(cfg.humanLabel))}); reply(() => ({who:'bot', kind:'human'}), 'found'); }
+    function human(){ flush(); msgs.push({who:'me', pl: cfg.humanLabel}); reply(() => ({who:'bot', kind:'human'}), 'found'); }
     function say(pl, mood){ flush(); reply(() => ({who:'bot', kind:'text', pl}), mood); }
 
     /* ---------- okno ---------- */
@@ -1323,7 +1329,7 @@
       if(el.classList.contains('qa-teaser-x')) return hideTeaser();
       if(el.classList.contains('qa-chip-human') || el.classList.contains('qa-human')) return human();
       if(el.classList.contains('qa-chip')) return ask(el.dataset.q);
-      if(el.classList.contains('qa-feed')){ if(cfg.feed) cfg.feed(say); return; }
+      if(el.classList.contains('qa-feed')){ if(cfg.feed){ flush(); msgs.push({who:'me', pl: cfg.feedLabel}); cfg.feed(say); } return; }
       if(el.classList.contains('qa-copy')){
         const text = el.dataset.copy, done = () => { el.textContent = t(cfg.copiedLabel || 'Skopiowano'); };
         const pick = () => { const r = document.createRange(); r.selectNodeContents(el.previousElementSibling || el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
@@ -1357,6 +1363,10 @@
   .qa-fab:focus-visible{outline:2px solid var(--gold-2);outline-offset:3px}
   .qa-ico{width:40px;height:40px;flex:none;border-radius:50%;background:var(--gold-ink);color:var(--gold);display:grid;place-items:center}
   .qa-ico svg{width:30px;height:30px}
+  .qa-fab .qa-ico > *{grid-area:1/1;transition:opacity .2s,transform .2s}
+  .qa-fab .qa-x{width:20px;height:20px;opacity:0;transform:rotate(-90deg) scale(.5)}
+  .qa.is-open .qa-fab .qa-ico > svg:first-child{opacity:0;transform:scale(.6)}
+  .qa.is-open .qa-fab .qa-x{opacity:1;transform:none}
   .qa.is-open .qa-fab{padding:0 8px}
   .qa.is-open .qa-fab-label{display:none}
   .qa-teaser{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;align-items:flex-start;max-width:270px;background:var(--qa-head);border:1px solid var(--qa-line);border-left:3px solid var(--gold);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:transform .25s}
@@ -1434,7 +1444,7 @@
   window.mountArgiopeQA = (opts = {}) => {
     const base = common(opts.home || '');
     return QA.mount(Object.assign({
-      fab: `<span class="qa-ico">${SPIDER}</span>`, fabText: 'Pytania?',
+      fab: `<span class="qa-ico">${SPIDER}<svg class="qa-x" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span>`, fabText: 'Pytania?',
       headArt: `<span class="qa-ico">${SPIDER}</span>`,
       title: 'Zapytaj hodowcę', subtitle: 'odpowiedzi od razu',
       greeting: 'Dzień dobry! Pomogę wybrać pająka i odpowiem na pytania o wysyłkę, gwarancję i dokumenty. Wybierz pytanie albo napisz własne.',
